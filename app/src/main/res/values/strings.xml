@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">HexaPinta</string>
+    <string name="menu_library">Biblioteca de colores</string>
+    <string name="menu_settings">Ajustes</string>
+    <string name="btn_select_image">Seleccionar imagen (A)</string>
+    <string name="btn_generate">Generar imagen B (A4)</string>
+    <string name="btn_save">Guardar B</string>
+    <string name="btn_library">Gestionar biblioteca</string>
+    <string name="label_dot_diameter">Di\u00e1metro del punto (mm)</string>
+    <string name="label_dpi">Resoluci\u00f3n (DPI)</string>
+    <string name="label_color_set">Set de colores activo</string>
+    <string name="label_a4_size">Tama\u00f1o salida: A4</string>
+    <string name="title_grid">Vista previa - Imagen B y pintada</string>
+    <string name="label_preview_b">Imagen B (guía)</string>
+    <string name="label_preview_painted">Imagen pintada (resultado)</string>
+    <string name="btn_save_painted">Guardar imagen pintada</string>
+    <string name="msg_saved_painted">Imagen pintada guardada.</string>
+    <string name="title_library">Biblioteca de sets de colores</string>
+    <string name="title_add_set">Agregar set de colores</string>
+    <string name="hint_set_name">Nombre del set</string>
+    <string name="btn_pick_circles">Seleccionar imagen con circulos pintados</string>
+    <string name="btn_detect">Detectar circulos y registrar colores</string>
+    <string name="btn_save_set">Guardar set</string>
+    <string name="msg_no_sets">No hay sets de colores.\nAgrega uno desde una imagen con circulos pintados.</string>
+    <string name="msg_select_set">Selecciona un set antes de generar B.</string>
+    <string name="msg_generating">Generando grilla e imagen pintada\u2026</string>
+    <string name="msg_saved">Imagen B guardada.</string>
+    <string name="msg_error">Error: %s</string>
+    <string name="msg_circles_found">Circulos detectados: %d</string>
+    <string name="msg_no_circles">No se detectaron circulos.</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="permission_storage">Se necesita acceso al almacenamiento.</string>
+</resources>

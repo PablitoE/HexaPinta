@@ -1,0 +1,27 @@
+# Gradle / builds
+.gradle/
+build/
+app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE / local
+.idea/
+*.iml
+.kotlin/
+local.properties
+*.log
+
+# Android / binaries
+*.apk
+*.aab
+*.apks
+*.obb
+app/release/
+app/debug/
+
+# OS
+.DS_Store
+
+# Not ignore: gradle/wrapper/gradle-wrapper.jar (requerido por el wrapper)
