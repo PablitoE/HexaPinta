@@ -39,7 +39,7 @@ Si no existe `local.properties`, crearlo con `sdk.dir=/ruta/al/Android/Sdk` (no 
   - `ColorLibrary` / `ColorSet`: persistencia JSON de sets (`filesDir/color_sets.json`).
   - `AddColorSetActivity` / `CircleDetector`: detección de círculos para agregar sets.
   - `ImageUtils`: decodificación, guardado PNG y share vía FileProvider.
-  - `ColorLibraryActivity`: lista de sets; agregar permite seleccionar archivo o sacar foto (`CAMERA`, contrato `TakePicture` con `FileProvider`).
+  - `ColorLibraryActivity`: lista de sets; agregar permite seleccionar archivo o sacar foto con la cámara (`CAMERA`, `TakePicture` con `FileProvider`), con recorte opcional vía uCrop antes de enviar a la detección.
 - Recursos en `app/src/main/res/` (layouts, strings, temas).
 
 ## Formatos / rutas

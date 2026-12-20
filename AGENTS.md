@@ -27,7 +27,7 @@ App Android Kotlin (minSdk 24, compile/target 34, AGP 8.2.0, Kotlin 1.9.22, Grad
 - `generateBoth` crea dos bitmaps full-res (A4 300 DPI ~2480x3508 cada uno): cuidar memoria y reciclar anteriores/en `onDestroy`; no reciclar `source` durante la generación.
 - B y pintada deben mantener la misma geometría/orden de nodos. Si se cambia `PAINT_OPACITY`, fondo o tamaños, actualizar previews y guardados juntos.
 - Guardados: `HexaPinta_A4.png` y `HexaPinta_A4_pintada.png`; nombres/estado en `ImageUtils`/`GridPreviewActivity`.
-- No commitear `local.properties`, `build/`, `.gradle/`, APKs/AABs; sí `gradlew`, `gradlew.bat` y `gradle/wrapper/gradle-wrapper.jar`.
+- No commitear `local.properties`, `build/`, `.gradle/`, `.vscode/`, APKs/AABs; sí `gradlew`, `gradlew.bat` y `gradle/wrapper/gradle-wrapper.jar`.
 - No editar `.kilo/agent-manager.json` (estado runtime de Agent Manager).
 - Commitear solo si se solicita; mensajes cortos (`feat: ...`, `fix: ...`).
 
