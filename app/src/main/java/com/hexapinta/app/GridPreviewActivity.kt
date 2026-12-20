@@ -33,7 +33,7 @@ class GridPreviewActivity : AppCompatActivity() {
         val uriStr = intent.getStringExtra("image_uri")
         if (uriStr != null) sourceUri = Uri.parse(uriStr)
 
-        binding.spColorSet.adapter = ArrayAdapter<ColorSet>(this, android.R.layout.simple_spinner_item, emptyList())
+        binding.spColorSet.adapter = ArrayAdapter<ColorSet>(this, android.R.layout.simple_spinner_item, mutableListOf())
             .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         refreshColorSets()
 
