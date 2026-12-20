@@ -54,6 +54,8 @@ class ColorLibraryActivity : AppCompatActivity() {
                 .withOptions(options)
                 .getIntent(this@ColorLibraryActivity)
             cropImage.launch(cropIntent)
+        } else {
+            Toast.makeText(this@ColorLibraryActivity, "No se pudo tomar la foto", Toast.LENGTH_SHORT).show()
         }
     }
     private val cropImage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -83,6 +85,7 @@ class ColorLibraryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        photoOutputUri = savedInstanceState?.getParcelable("photo_output_uri")
         binding = ActivityLibraryBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
@@ -131,6 +134,11 @@ class ColorLibraryActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         reload()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        photoOutputUri?.let { outState.putParcelable("photo_output_uri", it) }
     }
 
     private fun reload() {
