@@ -8,14 +8,15 @@ App Android en Kotlin que genera una imagen **B** en A4 a partir de una imagen *
 - Elegir un set de colores; la biblioteca empieza vacía y se alimenta detectando círculos en una imagen de referencia.
 - Generar B (símbolos sobre blanco) y la pintada (A con círculos al 80% de opacidad, composición source-over; los solapes se mezclan).
 - Ver las dos previews y guardar/compartir cada una como PNG.
-- Gestión de sets: agregar/detectar o eliminar.
+- Gestión de sets: agregar/detectar o eliminar. Al agregar un set se puede elegir una imagen de archivo o sacar foto con la cámara.
 
 ## Requisitos
 
 - JDK 17.
 - Android SDK Platform 34 + Build Tools 34.0.0 (AGP 8.2.0).
-- Gradle 8.2 con wrapper incluido (descarga la distribución si hace falta).
+- Gradle 8.2 con wrapper incluido.
 - Dispositivo/emulador Android (minSdk 24, target/compile 34).
+- Permiso de cámara necesario si se quiere sacar foto al crear un set de colores.
 
 ## Compilar / instalar
 
@@ -38,6 +39,7 @@ Si no existe `local.properties`, crearlo con `sdk.dir=/ruta/al/Android/Sdk` (no 
   - `ColorLibrary` / `ColorSet`: persistencia JSON de sets (`filesDir/color_sets.json`).
   - `AddColorSetActivity` / `CircleDetector`: detección de círculos para agregar sets.
   - `ImageUtils`: decodificación, guardado PNG y share vía FileProvider.
+  - `ColorLibraryActivity`: lista de sets; agregar permite seleccionar archivo o sacar foto (`CAMERA`, contrato `TakePicture` con `FileProvider`).
 - Recursos en `app/src/main/res/` (layouts, strings, temas).
 
 ## Formatos / rutas
