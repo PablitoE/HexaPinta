@@ -3,10 +3,12 @@ package com.hexapinta.app
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -16,12 +18,16 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.hexapinta.app.databinding.ActivityLibraryBinding
 import com.hexapinta.app.databinding.ItemColorSetBinding
+import java.io.File
 
 class ColorLibraryActivity : AppCompatActivity() {
     private lateinit var binding: ActivityLibraryBinding
@@ -33,6 +39,18 @@ class ColorLibraryActivity : AppCompatActivity() {
             startActivity(intent)
         }
     }
+    private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        if (success) photoOutputUri?.let { uri ->
+            val intent = Intent(this@ColorLibraryActivity, AddColorSetActivity::class.java).apply {
+                putExtra("image_uri", uri.toString())
+            }
+            startActivity(intent)
+        }
+    }
+    private val requestCameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) takePhoto() else Toast.makeText(this, "Se necesita permiso de cámara", Toast.LENGTH_SHORT).show()
+    }
+    private var photoOutputUri: Uri? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,7 +73,30 @@ class ColorLibraryActivity : AppCompatActivity() {
         }
         reload()
 
-        binding.btnAddSet.setOnClickListener { pickImage.launch(arrayOf("image/*")) }
+        binding.btnAddSet.setOnClickListener {
+            val items = arrayOf(getString(R.string.btn_pick_file), getString(R.string.btn_take_photo))
+            AlertDialog.Builder(this)
+                .setTitle(getString(R.string.msg_photo_source))
+                .setItems(items) { _, which ->
+                    when (which) {
+                        0 -> pickImage.launch(arrayOf("image/*"))
+                        1 -> {
+                            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                                takePhoto()
+                            } else {
+                                requestCameraPermission.launch(android.Manifest.permission.CAMERA)
+                            }
+                        }
+                    }
+                }
+                .show()
+        }
+    }
+
+    private fun takePhoto() {
+        val file = File(externalCacheDir, "camera_${System.currentTimeMillis()}.jpg")
+        photoOutputUri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
+        takePicture.launch(photoOutputUri)
     }
 
     override fun onResume() {

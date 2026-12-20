@@ -19,6 +19,9 @@
     <string name="title_add_set">Agregar set de colores</string>
     <string name="hint_set_name">Nombre del set</string>
     <string name="btn_pick_circles">Seleccionar imagen con circulos pintados</string>
+    <string name="msg_photo_source">Origen de la imagen</string>
+    <string name="btn_pick_file">Seleccionar archivo</string>
+    <string name="btn_take_photo">Sacar foto</string>
     <string name="btn_detect">Detectar circulos y registrar colores</string>
     <string name="btn_save_set">Guardar set</string>
     <string name="msg_no_sets">No hay sets de colores.\nAgrega uno desde una imagen con circulos pintados.</string>
