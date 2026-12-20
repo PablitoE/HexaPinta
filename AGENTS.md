@@ -17,7 +17,7 @@ App Android Kotlin (minSdk 24, compile/target 34, AGP 8.2.0, Kotlin 1.9.22, Grad
 - `HexGridGenerator.generateBoth`: una pasada; por nodo promedia un círculo de A y elige el color más cercano de la paleta; dibuja B (símbolos `0.225*dotPx`, fondo blanco) y pintada (A cover-cropped + círculos `dotPx/2` a `PAINT_OPACITY = 0.8f`, source-over). Devuelve `Generated(guide, painted)`; recicla el cover.
 - `ColorLibrary`/`ColorSet`: JSON Gson en `filesDir/color_sets.json`; `ColorSet(name, colors: List<Int>)` con colores ARGB; caché en memoria.
 - `AddColorSetActivity`/`CircleDetector`: detectan círculos (buckets/flood fill) y agregan el set.
-- `ColorLibraryActivity`: lista de sets; agregar permite seleccionar archivo o sacar foto con la cámara (permiso `CAMERA`, `TakePicture` y `FileProvider`).
+- `ColorLibraryActivity`: lista de sets; agregar permite seleccionar archivo o sacar foto con la cámara (permiso `CAMERA`, `TakePicture` y `FileProvider`), con recorte opcional vía uCrop antes de enviar a la detección.
 - `ImageUtils`: decode, `saveBitmapPng` en `getExternalFilesDir(DIRECTORY_DOWNLOADS)/HexaPinta`, `shareFile` vía FileProvider.
 
 ## Convenciones / puntos delicados

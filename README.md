@@ -8,7 +8,7 @@ App Android en Kotlin que genera una imagen **B** en A4 a partir de una imagen *
 - Elegir un set de colores; la biblioteca empieza vacía y se alimenta detectando círculos en una imagen de referencia.
 - Generar B (símbolos sobre blanco) y la pintada (A con círculos al 80% de opacidad, composición source-over; los solapes se mezclan).
 - Ver las dos previews y guardar/compartir cada una como PNG.
-- Gestión de sets: agregar/detectar o eliminar. Al agregar un set se puede elegir una imagen de archivo o sacar foto con la cámara.
+- Gestión de sets: agregar/detectar o eliminar. Al agregar un set se puede elegir una imagen de archivo o sacar foto con la cámara; al sacar foto se puede recortar antes de detectar círculos.
 
 ## Requisitos
 

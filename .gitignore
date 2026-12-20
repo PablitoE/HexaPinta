@@ -24,4 +24,10 @@ app/debug/
 # OS
 .DS_Store
 
+# IDE
+.idea/
+.vscode/
+*.iml
+.kotlin/
+
 # Not ignore: gradle/wrapper/gradle-wrapper.jar (requerido por el wrapper)
