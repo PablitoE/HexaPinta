@@ -27,6 +27,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.hexapinta.app.databinding.ActivityLibraryBinding
 import com.hexapinta.app.databinding.ItemColorSetBinding
+import com.yalantis.ucrop.UCrop
+import com.yalantis.ucrop.UCropActivity
 import java.io.File
 
 class ColorLibraryActivity : AppCompatActivity() {
@@ -41,10 +43,37 @@ class ColorLibraryActivity : AppCompatActivity() {
     }
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         if (success) photoOutputUri?.let { uri ->
-            val intent = Intent(this@ColorLibraryActivity, AddColorSetActivity::class.java).apply {
-                putExtra("image_uri", uri.toString())
+            val destFile = File(externalCacheDir, "crop_${System.currentTimeMillis()}.jpg")
+            val destUri = FileProvider.getUriForFile(this@ColorLibraryActivity, "${packageName}.fileprovider", destFile)
+            val options = UCrop.Options().apply {
+                setFreeStyleCropEnabled(true)
+                setShowCropFrame(false)
+                setShowCropGrid(false)
             }
-            startActivity(intent)
+            val cropIntent = UCrop.of(uri, destUri)
+                .withOptions(options)
+                .getIntent(this@ColorLibraryActivity)
+            cropImage.launch(cropIntent)
+        }
+    }
+    private val cropImage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            result.data?.let { data ->
+                val cropUri = UCrop.getOutput(data)
+                cropUri?.let { uri ->
+                    val intent = Intent(this@ColorLibraryActivity, AddColorSetActivity::class.java).apply {
+                        putExtra("image_uri", uri.toString())
+                    }
+                    startActivity(intent)
+                }
+            }
+        } else {
+            result.data?.let { data ->
+                val error = UCrop.getError(data)
+                if (error != null) {
+                    Toast.makeText(this@ColorLibraryActivity, "Error al recortar: ${error.message}", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
     private val requestCameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->

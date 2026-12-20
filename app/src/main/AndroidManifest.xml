@@ -27,6 +27,10 @@
         <activity android:name=".GridPreviewActivity" android:exported="false" />
         <activity android:name=".ColorLibraryActivity" android:exported="false" />
         <activity android:name=".AddColorSetActivity" android:exported="false" />
+        <activity
+            android:name="com.yalantis.ucrop.UCropActivity"
+            android:exported="false"
+            android:theme="@style/Base.Theme.AppCompat" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
