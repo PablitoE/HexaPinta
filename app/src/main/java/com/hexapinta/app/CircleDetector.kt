@@ -36,10 +36,10 @@ object CircleDetector {
             }
         }
 
-        val threshold = if (20 > total / 2000) 20 else total / 2000
+        val threshold = if (15 > total / 3000) 15 else total / 3000
         val indices = IntArray(4096) { it }.filter { bucketCount[it] > threshold }
             .sortedByDescending { bucketCount[it] }
-            .take(16)
+            .take(32)
 
         val visited = BooleanArray(total)
         val found = ArrayList<Circle>()
@@ -51,7 +51,7 @@ object CircleDetector {
             val repB = bucketSumB[key] / bucketCount[key]
             val repColor = Color.rgb(repR, repG, repB)
 
-            if (colorList.any { dist(repColor, it) < 30 }) continue
+            if (colorList.any { dist(repColor, it) < 40 }) continue
 
             val sx = bucketSampleX[key]
             val sy = bucketSampleY[key]
@@ -70,11 +70,11 @@ object CircleDetector {
             val box = (regionW * regionH).toDouble()
             val circ = if (box > 0) area / box else 0.0
             val aspect = regionW.toFloat() / if (1 > regionH) 1 else regionH
-            val minPixels = if (40 > total / 400) 40 else total / 400
+            val minPixels = if (50 > total / 800) 50 else total / 800
 
             if (region.size >= minPixels &&
                 aspect in 0.65f..1.55f &&
-                circ > 0.5) {
+                circ > 0.4) {
                 val cx = (minX + maxX) / 2
                 val cy = (minY + maxY) / 2
                 val rad = (if (regionW > regionH) regionW else regionH) / 2

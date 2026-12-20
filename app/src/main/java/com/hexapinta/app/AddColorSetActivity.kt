@@ -63,9 +63,12 @@ class AddColorSetActivity : AppCompatActivity() {
             val preview = drawCircles(bmp, circles)
             Handler(Looper.getMainLooper()).post {
                 binding.ivDetectPreview.setImageBitmap(preview)
-                binding.tvCirclesInfo.text = getString(R.string.msg_circles_found, circles.size)
                 binding.btnDetect.isEnabled = true
-                if (circles.isEmpty()) binding.tvCirclesInfo.text = getString(R.string.msg_no_circles)
+                if (circles.isEmpty()) {
+                    binding.tvCirclesInfo.text = getString(R.string.msg_no_circles) + "\n" + getString(R.string.msg_circles_tips)
+                } else {
+                    binding.tvCirclesInfo.text = getString(R.string.msg_circles_found, circles.size)
+                }
             }
         }.start()
     }

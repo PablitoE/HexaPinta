@@ -31,6 +31,7 @@
     <string name="msg_error">Error: %s</string>
     <string name="msg_circles_found">Circulos detectados: %d</string>
     <string name="msg_no_circles">No se detectaron circulos.</string>
+    <string name="msg_circles_tips">Prueba con circulos grandes, solidos y sobre fondo simple.</string>
     <string name="action_delete">Eliminar</string>
     <string name="permission_storage">Se necesita acceso al almacenamiento.</string>
 </resources>
