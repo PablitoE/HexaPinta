@@ -54,6 +54,16 @@ object ImageUtils {
         }
     }
 
+    fun saveBitmapPngToUri(context: Context, bitmap: Bitmap, uri: Uri): Boolean {
+        return try {
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            } != null
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     fun shareFile(context: Context, file: File, title: String = "Compartir imagen B"): android.content.Intent {
         val uri = androidx.core.content.FileProvider.getUriForFile(
             context, "${context.packageName}.fileprovider", file)

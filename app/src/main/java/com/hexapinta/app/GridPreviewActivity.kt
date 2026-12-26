@@ -18,6 +18,12 @@ class GridPreviewActivity : AppCompatActivity() {
     private val pickImage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { loadSource(it) }
     }
+    private val saveBLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
+        uri?.let { onSaveBToUri(it) }
+    }
+    private val savePaintedLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
+        uri?.let { onSavePaintedToUri(it) }
+    }
     private var sourceUri: Uri? = null
     private var sourceBitmap: Bitmap? = null
     private var currentB: Bitmap? = null
@@ -148,21 +154,31 @@ class GridPreviewActivity : AppCompatActivity() {
     }
 
     private fun onSave() {
-        val b = currentB ?: return
-        val file = ImageUtils.saveBitmapPng(this, b, "HexaPinta_A4") ?: run {
-            binding.tvStatus.text = getString(R.string.msg_error, "No se pudo guardar")
-            return
-        }
-        binding.tvStatus.text = getString(R.string.msg_saved) + " ${file.absolutePath}"
+        currentB ?: return
+        saveBLauncher.launch("HexaPinta_A4.png")
     }
 
     private fun onSavePainted() {
-        val b = currentPainted ?: return
-        val file = ImageUtils.saveBitmapPng(this, b, "HexaPinta_A4_pintada") ?: run {
+        currentPainted ?: return
+        savePaintedLauncher.launch("HexaPinta_A4_pintada.png")
+    }
+
+    private fun onSaveBToUri(uri: Uri) {
+        val b = currentB ?: return
+        if (ImageUtils.saveBitmapPngToUri(this, b, uri)) {
+            binding.tvStatus.text = getString(R.string.msg_saved) + " $uri"
+        } else {
             binding.tvStatus.text = getString(R.string.msg_error, "No se pudo guardar")
-            return
         }
-        binding.tvStatus.text = getString(R.string.msg_saved_painted) + " ${file.absolutePath}"
+    }
+
+    private fun onSavePaintedToUri(uri: Uri) {
+        val b = currentPainted ?: return
+        if (ImageUtils.saveBitmapPngToUri(this, b, uri)) {
+            binding.tvStatus.text = getString(R.string.msg_saved_painted) + " $uri"
+        } else {
+            binding.tvStatus.text = getString(R.string.msg_error, "No se pudo guardar")
+        }
     }
 
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
