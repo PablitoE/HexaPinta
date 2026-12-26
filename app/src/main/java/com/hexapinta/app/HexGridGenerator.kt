@@ -85,7 +85,18 @@ object HexGridGenerator {
         }
         val paintSymbol = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK
-            style = Paint.Style.FILL
+            style = Paint.Style.STROKE
+            strokeWidth = dotPx * 0.05f
+            textSize = dotPx * 0.4f
+            textAlign = Paint.Align.CENTER
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+        }
+
+        // Mapear cada color a una letra (A, B, C, ...)
+        val colorToLetter = HashMap<Int, Char>()
+        val letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        colors.forEachIndexed { i, c ->
+            colorToLetter[c] = letters.getOrElse(i) { '?' }
         }
 
         val c1 = 0.01f * 255f
@@ -148,11 +159,13 @@ object HexGridGenerator {
                     paintPainted.color = bestColor
                 }
 
-                // Dibujar símbolo en B: punto negro pequeño en lugar de círculo de color
-                if (params.drawBlackSymbols) {
-                    guideCanvas.drawCircle(cx, cy, symbolR, paintSymbol)
-                } else {
-                    guideCanvas.drawCircle(cx, cy, symbolR, paintGuide)
+                // Dibujar símbolo en B: letra correspondiente al color elegido
+                if (params.drawBlackSymbols && !isUnpainted) {
+                    val letter = colorToLetter[bestColor] ?: '?'
+                    val textBounds = android.graphics.Rect()
+                    paintSymbol.getTextBounds(letter.toString(), 0, 1, textBounds)
+                    val textY = cy + (textBounds.height() / 2f)
+                    guideCanvas.drawText(letter.toString(), cx, textY, paintSymbol)
                 }
                 paintedCanvas.drawCircle(cx, cy, r, paintPainted)
 
@@ -168,7 +181,7 @@ object HexGridGenerator {
 
         // Dibujar leyenda en esquina inferior derecha de B (guía)
         if (colors.isNotEmpty() && params.drawBlackSymbols) {
-            drawLegend(guide, colors, symbolR)
+            drawLegend(guide, colors, symbolR, colors)
         }
 
         cover.recycle()
@@ -176,22 +189,31 @@ object HexGridGenerator {
         return Generated(guide, painted)
     }
 
-    private fun drawLegend(canvas: Bitmap, colors: List<Int>, symbolR: Float) {
+    private fun drawLegend(canvas: Bitmap, colors: List<Int>, symbolR: Float, allColors: List<Int>) {
         val w = canvas.width
         val h = canvas.height
         val c = Canvas(canvas)
         val swatchSize = symbolR * 3f
         val gap = symbolR * 0.5f
+        val letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        val colorToLetter = HashMap<Int, Char>()
+        allColors.forEachIndexed { i, col -> colorToLetter[col] = letters.getOrElse(i) { '?' } }
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK
             textSize = symbolR * 1.5f
+            textAlign = Paint.Align.CENTER
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
         }
         val swatchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
         }
-        val symbolPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val letterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK
-            style = Paint.Style.FILL
+            style = Paint.Style.STROKE
+            strokeWidth = symbolR * 0.05f
+            textSize = symbolR * 1.5f
+            textAlign = Paint.Align.CENTER
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
         }
 
         val cols = 4
@@ -215,8 +237,10 @@ object HexGridGenerator {
             val sy = startY + gap + row * (swatchSize + gap * 2)
             swatchPaint.color = color
             c.drawRect(sx, sy, sx + swatchSize, sy + swatchSize, swatchPaint)
-            // Símbolo negro debajo del cuadrado
-            c.drawCircle(sx + swatchSize / 2f, sy + swatchSize + gap / 2f, symbolR / 2f, symbolPaint)
+            // Letra debajo del cuadrado
+            val letter = colorToLetter[color] ?: '?'
+            val letterY = sy + swatchSize + gap * 1.5f
+            c.drawText(letter.toString(), sx + swatchSize / 2f, letterY, letterPaint)
         }
     }
 
