@@ -110,13 +110,34 @@ object CircleDetector {
     private fun sampleCenterColor(bmp: Bitmap, cx: Int, cy: Int, radius: Int): Int {
         val w = bmp.width; val h = bmp.height
         val r2 = radius * radius
+        val outerRadius = (radius * 1.5f).toInt().coerceAtLeast(radius + 1)
+        val r2Out = outerRadius * outerRadius
+
+        // Estimar color de fondo en la corona alrededor del círculo
+        var bgR = 0; var bgG = 0; var bgB = 0; var bgN = 0
+        for (y in max(0, cy - outerRadius)..min(h - 1, cy + outerRadius)) {
+            for (x in max(0, cx - outerRadius)..min(w - 1, cx + outerRadius)) {
+                val dx = x - cx; val dy = y - cy
+                val d2 = dx * dx + dy * dy
+                if (d2 > r2 && d2 <= r2Out) {
+                    val c = bmp.getPixel(x, y)
+                    bgR += Color.red(c); bgG += Color.green(c); bgB += Color.blue(c); bgN++
+                }
+            }
+        }
+        val bgColor = if (bgN > 0) Color.rgb(bgR / bgN, bgG / bgN, bgB / bgN) else Color.WHITE
+
+        // Promediar el interior excluyendo píxeles similares al fondo
+        val bgTolSq = 40 * 40
         var rr = 0; var gg = 0; var bb = 0; var n = 0
         for (y in max(0, cy - radius)..min(h - 1, cy + radius)) {
             for (x in max(0, cx - radius)..min(w - 1, cx + radius)) {
                 val dx = x - cx; val dy = y - cy
                 if (dx * dx + dy * dy <= r2) {
                     val c = bmp.getPixel(x, y)
-                    rr += Color.red(c); gg += Color.green(c); bb += Color.blue(c); n++
+                    if (dist(c, bgColor) > bgTolSq) {
+                        rr += Color.red(c); gg += Color.green(c); bb += Color.blue(c); n++
+                    }
                 }
             }
         }
@@ -134,4 +155,11 @@ object CircleDetector {
     private fun max(a: Int, b: Int): Int = if (a > b) a else b
     private fun maxOf(a: Int, b: Int): Int = if (a > b) a else b
     private fun abs(v: Int): Int = if (v < 0) -v else v
+
+    private fun dist(a: Int, b: Int): Int {
+        val dr = Color.red(a) - Color.red(b)
+        val dg = Color.green(a) - Color.green(b)
+        val db = Color.blue(a) - Color.blue(b)
+        return dr * dr + dg * dg + db * db
+    }
 }
