@@ -65,7 +65,7 @@ Si no existe `local.properties`, crearlo con `sdk.dir=/ruta/al/Android/Sdk` (no 
 - Sets: JSON `[{"name":"...","colors":[ARGB, ...]}]` en `filesDir/color_sets.json` (Gson).
 - Salidas en `Android/data/<pkg>/files/Download/HexaPinta/`: `HexaPinta_A4.png` (B) y `HexaPinta_A4_pintada.png` (pintada).
 - A4: 2480x3508 px a 300 DPI; el DPI configurado cambia el tamaño. El diámetro en mm se convierte a px con el DPI.
-- B: símbolos negros de radio `0.225 * dotPx` sobre blanco con leyenda de referencia en esquina inferior derecha. Pintada: A cover-cropped a A4 con círculos de radio `dotPx/2` al 80% de opacidad (`PAINT_OPACITY` en `HexGridGenerator`).
+- B: símbolos negros de radio `0.225 * dotPx` sobre blanco con leyenda de referencia en esquina inferior derecha. Los círculos de la pintada tienen radio `0.55 * dotPx` (superpuestos para cubrir espacios) y se elige el color muestreando una región de `0.4 * dotPx` (hexágono relativamente más chico). La superposición se resuelve con composición source-over. Pintada: A cover-cropped a A4 con círculos al 80% de opacidad (`PAINT_OPACITY` en `HexGridGenerator`).
 
 ## Verificación
 

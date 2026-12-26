@@ -74,7 +74,8 @@ object HexGridGenerator {
         val sx = (outW - sw * scale) / 2f
         val sy = (outH - sh * scale) / 2f
 
-        val r = dotPx / 2f
+        val r = dotPx * 0.55f
+        val sampleR = dotPx * 0.4f
         val hexV = dotPx * 0.8660254f
         val symbolR = dotPx * 0.225f
 
@@ -117,8 +118,9 @@ object HexGridGenerator {
                 val srcX = (cx - sx) / scale
                 val srcY = (cy - sy) / scale
                 val srcR = r / scale
+                val sampleSrcR = sampleR / scale
 
-                val avg = averageColorInCircle(coverPixels, cw, ch, srcX, srcY, srcR)
+                val avg = averageColorInCircle(coverPixels, cw, ch, srcX, srcY, sampleSrcR)
 
                 var bestColor = avg
                 var isUnpainted = false
