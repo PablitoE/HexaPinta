@@ -36,7 +36,6 @@
     <string name="label_tol">Tolerancia de relleno</string>
     <string name="label_circ">Circularidad m\u00ednima</string>
     <string name="label_minpix">Tama\u00f1o m\u00ednimo (px)</string>
-    <string name="label_disted">Distancia entre colores</string>
     <string name="label_maxc">M\u00e1x. circulos</string>
     <string name="btn_add_circle">Agregar c\u00edrculo manual</string>
     <string name="label_circles_list">Circulos detectados</string>

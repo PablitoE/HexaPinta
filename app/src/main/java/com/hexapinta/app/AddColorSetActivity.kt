@@ -67,21 +67,20 @@ class AddColorSetActivity : AppCompatActivity() {
                 override fun onStopTrackingTouch(seekBar: SeekBar) {}
             })
         }
-        row(binding.sbTol, binding.tvTolVal, 100, 28) { it.toString() }
-        row(binding.sbCirc, binding.tvCircVal, 90, 40) { "%.2f".format(it / 100f) }
-        row(binding.sbMinpix, binding.tvMinpixVal, 300, 50) { it.toString() }
-        row(binding.sbDisted, binding.tvDistedVal, 120, 25) { it.toString() }
+        row(binding.sbTol, binding.tvTolVal, 100, 25) { it.toString() }
+        row(binding.sbCirc, binding.tvCircVal, 100, 30) { "%.2f".format(it / 100f) }
+        row(binding.sbMinpix, binding.tvMinpixVal, 5000, 500) { it.toString() }
         row(binding.sbMaxc, binding.tvMaxcVal, 64, 32) { it.toString() }
     }
 
     private fun params(): CircleDetector.DetectionParams = CircleDetector.DetectionParams(
-        maxWorkSize = 400,
-        bucketMinCount = 15,
-        maxBuckets = binding.sbMaxc.progress,
-        colorDedupeDist = binding.sbDisted.progress,
-        floodTolerance = binding.sbTol.progress,
-        minPixels = binding.sbMinpix.progress,
-        circMin = binding.sbCirc.progress / 100f
+        maxWorkSize = 800,
+        colorTolerance = binding.sbTol.progress,
+        minArea = binding.sbMinpix.progress,
+        circMin = binding.sbCirc.progress / 100f,
+        aspectMin = 0.5f,
+        aspectMax = 2.0f,
+        maxCircles = binding.sbMaxc.progress
     )
 
     private fun loadSource(uri: Uri) {
@@ -193,7 +192,7 @@ class AddColorSetActivity : AppCompatActivity() {
         for ((i, ci) in all.withIndex()) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                gravity = android.view.Gravity.CENTER_VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                 setPadding(6, 6, 6, 6)
             }
