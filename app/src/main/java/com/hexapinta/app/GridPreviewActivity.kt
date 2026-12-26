@@ -154,8 +154,6 @@ class GridPreviewActivity : AppCompatActivity() {
             return
         }
         binding.tvStatus.text = getString(R.string.msg_saved) + " ${file.absolutePath}"
-        val intent = ImageUtils.shareFile(this, file)
-        startActivity(intent)
     }
 
     private fun onSavePainted() {
@@ -165,8 +163,6 @@ class GridPreviewActivity : AppCompatActivity() {
             return
         }
         binding.tvStatus.text = getString(R.string.msg_saved_painted) + " ${file.absolutePath}"
-        val intent = ImageUtils.shareFile(this, file, "Compartir imagen pintada")
-        startActivity(intent)
     }
 
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
