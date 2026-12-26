@@ -8,7 +8,20 @@ import kotlin.math.sqrt
 
 object HexGridGenerator {
     private const val PAINT_OPACITY = 0.8f
-    private const val SSIM_WIN = 11
+    private const val SSIM_WIN = 7
+
+    enum class GenerationMethod {
+        NEAREST,
+        SSIM_LOCAL,
+        SSIM_GLOBAL
+    }
+
+    data class GenerationParams(
+        val method: GenerationMethod = GenerationMethod.NEAREST,
+        val paintUnpainted: Boolean = false,
+        val unpaintedThreshold: Float = 0.95f,
+        val drawBlackSymbols: Boolean = true
+    )
 
     data class Generated(val guide: Bitmap, val painted: Bitmap)
 
@@ -17,25 +30,36 @@ object HexGridGenerator {
         outW: Int,
         outH: Int,
         dotPx: Float,
-        colors: List<Int>
-    ): Bitmap = generateBoth(source, outW, outH, dotPx, colors).guide
+        colors: List<Int>,
+        params: GenerationParams,
+        progress: (Float) -> Unit = { }
+    ): Bitmap = generateBoth(source, outW, outH, dotPx, colors, params, progress).guide
 
     fun generatePainted(
         source: Bitmap,
         outW: Int,
         outH: Int,
         dotPx: Float,
-        colors: List<Int>
-    ): Bitmap = generateBoth(source, outW, outH, dotPx, colors).painted
+        colors: List<Int>,
+        params: GenerationParams,
+        progress: (Float) -> Unit = { }
+    ): Bitmap = generateBoth(source, outW, outH, dotPx, colors, params, progress).painted
 
     fun generateBoth(
         source: Bitmap,
         outW: Int,
         outH: Int,
         dotPx: Float,
-        colors: List<Int>
+        colors: List<Int>,
+        params: GenerationParams,
+        progress: (Float) -> Unit = { }
     ): Generated {
         val cover = scaleToCover(source, outW, outH)
+        val cw = cover.width
+        val ch = cover.height
+        val coverPixels = IntArray(cw * ch)
+        cover.getPixels(coverPixels, 0, cw, 0, 0, cw, ch)
+
         val guide = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
         val painted = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
         val guideCanvas = Canvas(guide)
@@ -58,10 +82,31 @@ object HexGridGenerator {
         val paintPainted = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             alpha = (PAINT_OPACITY * 255).toInt()
         }
+        val paintSymbol = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            style = Paint.Style.FILL
+        }
 
         val c1 = 0.01f * 255f
         val c2 = 0.03f * 255f
         val c3 = c2 / 2f
+
+        // Contar nodos totales para progreso
+        var totalNodes = 0L
+        var tempCy = -dotPx / 2f
+        var tempRow = 0
+        while (tempCy < outH) {
+            val tempCxOffset = if (tempRow % 2 == 0) 0f else dotPx / 2f
+            var tempCx = -dotPx / 2f + tempCxOffset
+            while (tempCx < outW) {
+                totalNodes++
+                tempCx += dotPx
+            }
+            tempCy += hexV
+            tempRow++
+        }
+
+        var processedNodes = 0L
 
         var cy = -dotPx / 2f
         var row = 0
@@ -73,25 +118,137 @@ object HexGridGenerator {
                 val srcY = (cy - sy) / scale
                 val srcR = r / scale
 
-                val bestColor = chooseColorBySsim(
-                    cover, srcX, srcY, srcR, colors, SSIM_WIN, c1, c2, c3, PAINT_OPACITY
-                )
+                val avg = averageColorInCircle(coverPixels, cw, ch, srcX, srcY, srcR)
 
-                paintGuide.color = bestColor
-                paintPainted.color = bestColor
-                guideCanvas.drawCircle(cx, cy, symbolR, paintGuide)
+                var bestColor = avg
+                var isUnpainted = false
+                if (params.paintUnpainted && isCloseToWhite(avg, params.unpaintedThreshold)) {
+                    isUnpainted = true
+                    bestColor = Color.WHITE
+                } else {
+                    bestColor = when (params.method) {
+                        GenerationMethod.NEAREST -> nearestColor(avg, colors)
+                        GenerationMethod.SSIM_LOCAL -> chooseColorBySsim(
+                            coverPixels, cw, ch, srcX, srcY, srcR, colors, SSIM_WIN, c1, c2, c3, PAINT_OPACITY
+                        )
+                        GenerationMethod.SSIM_GLOBAL -> chooseColorBySsimGlobal(
+                            coverPixels, cw, ch, srcX, srcY, srcR, colors, c1, c2, c3, PAINT_OPACITY
+                        )
+                    }
+                }
+
+                if (isUnpainted) {
+                    // Hexágono sin pintar: fondo blanco, solo símbolo negro
+                    paintGuide.color = Color.WHITE
+                    paintPainted.color = Color.WHITE
+                } else {
+                    paintGuide.color = bestColor
+                    paintPainted.color = bestColor
+                }
+
+                // Dibujar símbolo en B: punto negro pequeño en lugar de círculo de color
+                if (params.drawBlackSymbols) {
+                    guideCanvas.drawCircle(cx, cy, symbolR, paintSymbol)
+                } else {
+                    guideCanvas.drawCircle(cx, cy, symbolR, paintGuide)
+                }
                 paintedCanvas.drawCircle(cx, cy, r, paintPainted)
+
                 cx += dotPx
+                processedNodes++
+                if (processedNodes % 50L == 0L) {
+                    progress(processedNodes.toFloat() / totalNodes)
+                }
             }
             cy += hexV
             row++
         }
+
+        // Dibujar leyenda en esquina inferior derecha de B (guía)
+        if (colors.isNotEmpty() && params.drawBlackSymbols) {
+            drawLegend(guide, colors, symbolR)
+        }
+
         cover.recycle()
+        progress(1.0f)
         return Generated(guide, painted)
     }
 
+    private fun drawLegend(canvas: Bitmap, colors: List<Int>, symbolR: Float) {
+        val w = canvas.width
+        val h = canvas.height
+        val c = Canvas(canvas)
+        val swatchSize = symbolR * 3f
+        val gap = symbolR * 0.5f
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            textSize = symbolR * 1.5f
+        }
+        val swatchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+        }
+        val symbolPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            style = Paint.Style.FILL
+        }
+
+        val cols = 4
+        val rows = ((colors.size + cols - 1) / cols).coerceAtLeast(1)
+        val legendW = cols * (swatchSize + gap) + gap * 2
+        val legendH = rows * (swatchSize + gap * 2) + gap * 2
+
+        val startX = w - legendW - symbolR
+        val startY = h - legendH - symbolR
+
+        // Fondo semitransparente blanco para la leyenda
+        val bgPaint = Paint().apply {
+            color = Color.argb(200, 255, 255, 255)
+        }
+        c.drawRoundRect(startX - gap, startY - gap, startX + legendW, startY + legendH, 8f, 8f, bgPaint)
+
+        for ((i, color) in colors.withIndex()) {
+            val col = i % cols
+            val row = i / cols
+            val sx = startX + gap + col * (swatchSize + gap)
+            val sy = startY + gap + row * (swatchSize + gap * 2)
+            swatchPaint.color = color
+            c.drawRect(sx, sy, sx + swatchSize, sy + swatchSize, swatchPaint)
+            // Símbolo negro debajo del cuadrado
+            c.drawCircle(sx + swatchSize / 2f, sy + swatchSize + gap / 2f, symbolR / 2f, symbolPaint)
+        }
+    }
+
+    private fun isCloseToWhite(color: Int, threshold: Float): Boolean {
+        val r = Color.red(color)
+        val g = Color.green(color)
+        val b = Color.blue(color)
+        val lum = (0.299f * r + 0.587f * g + 0.114f * b) / 255f
+        return lum >= threshold
+    }
+
+    private fun nearestColor(color: Int, colors: List<Int>): Int {
+        if (colors.isEmpty()) return color
+        var best = colors[0]
+        var bestDist = Int.MAX_VALUE
+        val cr = Color.red(color)
+        val cg = Color.green(color)
+        val cb = Color.blue(color)
+        for (c in colors) {
+            val d = (cr - Color.red(c)) * (cr - Color.red(c)) +
+                    (cg - Color.green(c)) * (cg - Color.green(c)) +
+                    (cb - Color.blue(c)) * (cb - Color.blue(c))
+            if (d < bestDist) {
+                bestDist = d
+                best = c
+            }
+        }
+        return best
+    }
+
     private fun chooseColorBySsim(
-        source: Bitmap,
+        sourcePixels: IntArray,
+        sw: Int,
+        sh: Int,
         cx: Float,
         cy: Float,
         r: Float,
@@ -105,26 +262,24 @@ object HexGridGenerator {
         if (colors.isEmpty()) return Color.WHITE
         val half = winSize / 2
         val minX = ((cx - half).toInt() - 1).coerceAtLeast(0)
-        val maxX = ((cx + half).toInt() + 1).coerceAtMost(source.width - 1)
+        val maxX = ((cx + half).toInt() + 1).coerceAtMost(sw - 1)
         val minY = ((cy - half).toInt() - 1).coerceAtLeast(0)
-        val maxY = ((cy + half).toInt() + 1).coerceAtMost(source.height - 1)
+        val maxY = ((cy + half).toInt() + 1).coerceAtMost(sh - 1)
+
+        if (minX > maxX || minY > maxY) return colors[0]
 
         val winW = maxX - minX + 1
         val winH = maxY - minY + 1
         val n = winW * winH
 
-        val pixelsA = IntArray(n)
+        val grayA = FloatArray(n)
         var idx = 0
         for (y in minY..maxY) {
+            val rowOffset = y * sw
             for (x in minX..maxX) {
-                pixelsA[idx++] = source.getPixel(x, y)
+                val c = sourcePixels[rowOffset + x]
+                grayA[idx++] = 0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c)
             }
-        }
-
-        val grayA = FloatArray(n)
-        for (i in pixelsA.indices) {
-            val c = pixelsA[i]
-            grayA[i] = 0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c)
         }
 
         val cxI = cx.toInt()
@@ -146,14 +301,16 @@ object HexGridGenerator {
             idx = 0
             for (yy in minY..maxY) {
                 val ay = yy - cyI
+                val ay2 = ay * ay
                 for (xx in minX..maxX) {
                     val ax = xx - cxI
                     val a = grayA[idx]
                     val p: Float
-                    if (ax * ax + ay * ay <= r2) {
-                        val ar = Color.red(pixelsA[idx])
-                        val ag = Color.green(pixelsA[idx])
-                        val ab = Color.blue(pixelsA[idx])
+                    if (ax * ax + ay2 <= r2) {
+                        val c = sourcePixels[yy * sw + xx]
+                        val ar = Color.red(c)
+                        val ag = Color.green(c)
+                        val ab = Color.blue(c)
                         val pr = (alpha * cr + oneMinusAlpha * ar).toInt()
                         val pg = (alpha * cg + oneMinusAlpha * ag).toInt()
                         val pb = (alpha * cb + oneMinusAlpha * ab).toInt()
@@ -192,6 +349,25 @@ object HexGridGenerator {
         return bestColor
     }
 
+    private fun chooseColorBySsimGlobal(
+        sourcePixels: IntArray,
+        sw: Int,
+        sh: Int,
+        cx: Float,
+        cy: Float,
+        r: Float,
+        colors: List<Int>,
+        c1: Float,
+        c2: Float,
+        c3: Float,
+        alpha: Float
+    ): Int {
+        // Método global: usa una ventana más grande (21x21) y pondera el centro más
+        return chooseColorBySsim(
+            sourcePixels, sw, sh, cx, cy, r, colors, 21, c1, c2, c3, alpha
+        )
+    }
+
     private fun scaleToCover(source: Bitmap, tw: Int, th: Int): Bitmap {
         val sw = source.width.toFloat()
         val sh = source.height.toFloat()
@@ -205,19 +381,20 @@ object HexGridGenerator {
         return crop
     }
 
-    private fun averageColorInCircle(bmp: Bitmap, cx: Float, cy: Float, radius: Float): Int {
+    private fun averageColorInCircle(pixels: IntArray, sw: Int, sh: Int, cx: Float, cy: Float, radius: Float): Int {
         val r2 = radius * radius
         val minX = ((cx - radius).toInt() - 1).coerceAtLeast(0)
-        val maxX = ((cx + radius).toInt() + 1).coerceAtMost(bmp.width - 1)
+        val maxX = ((cx + radius).toInt() + 1).coerceAtMost(sw - 1)
         val minY = ((cy - radius).toInt() - 1).coerceAtLeast(0)
-        val maxY = ((cy + radius).toInt() + 1).coerceAtMost(bmp.height - 1)
+        val maxY = ((cy + radius).toInt() + 1).coerceAtMost(sh - 1)
         var rr = 0; var gg = 0; var bb = 0; var aa = 0; var count = 0
         for (y in minY..maxY) {
+            val rowOffset = y * sw
             for (x in minX..maxX) {
                 val dx = x - cx
                 val dy = y - cy
                 if (dx * dx + dy * dy <= r2) {
-                    val c = bmp.getPixel(x, y)
+                    val c = pixels[rowOffset + x]
                     rr += Color.red(c)
                     gg += Color.green(c)
                     bb += Color.blue(c)

@@ -37,6 +37,15 @@ class GridPreviewActivity : AppCompatActivity() {
             .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         refreshColorSets()
 
+        // Selector de método de generación
+        val methods = arrayOf(
+            getString(R.string.method_nearest),
+            getString(R.string.method_ssim_local),
+            getString(R.string.method_ssim_global)
+        )
+        binding.spGenerationMethod.adapter = ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, methods)
+            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+
         binding.btnManageLibrary.setOnClickListener {
             startActivity(Intent(this@GridPreviewActivity, ColorLibraryActivity::class.java))
         }
@@ -46,6 +55,10 @@ class GridPreviewActivity : AppCompatActivity() {
         binding.btnSavePainted.setOnClickListener { onSavePainted() }
         binding.btnSave.isEnabled = false
         binding.btnSavePainted.isEnabled = false
+
+        binding.pbProgress.progress = 0
+        binding.pbProgress.isIndeterminate = false
+        binding.pbProgress.visibility = android.view.View.GONE
     }
 
     override fun onResume() {
@@ -72,6 +85,14 @@ class GridPreviewActivity : AppCompatActivity() {
         }
     }
 
+    private fun selectedMethod(): HexGridGenerator.GenerationMethod {
+        return when (binding.spGenerationMethod.selectedItemPosition) {
+            1 -> HexGridGenerator.GenerationMethod.SSIM_LOCAL
+            2 -> HexGridGenerator.GenerationMethod.SSIM_GLOBAL
+            else -> HexGridGenerator.GenerationMethod.NEAREST
+        }
+    }
+
     private fun onGenerate() {
         val sets = ColorLibrary.load(this)
         if (sets.isEmpty()) { binding.tvStatus.text = getString(R.string.msg_select_set); return }
@@ -83,12 +104,27 @@ class GridPreviewActivity : AppCompatActivity() {
         val (w, h) = ImageUtils.a4SizePx(dpi)
         val dotPx = ImageUtils.mmToPx(mm, dpi)
 
+        val params = HexGridGenerator.GenerationParams(
+            method = selectedMethod(),
+            paintUnpainted = binding.cbUnpainted.isChecked,
+            unpaintedThreshold = 0.95f,
+            drawBlackSymbols = binding.cbBlackSymbols.isChecked
+        )
+
         binding.tvStatus.text = getString(R.string.msg_generating)
         binding.btnGenerate.isEnabled = false
+        binding.btnSave.isEnabled = false
+        binding.btnSavePainted.isEnabled = false
+        binding.pbProgress.visibility = android.view.View.VISIBLE
+        binding.pbProgress.progress = 0
 
         val src = sourceBitmap ?: return
         Thread {
-            val images = HexGridGenerator.generateBoth(src, w, h, dotPx, selected.colors)
+            val images = HexGridGenerator.generateBoth(src, w, h, dotPx, selected.colors, params) { p ->
+                Handler(Looper.getMainLooper()).post {
+                    binding.pbProgress.progress = (p * 100).toInt()
+                }
+            }
             Handler(Looper.getMainLooper()).post {
                 val oldB = currentB
                 val oldPainted = currentPainted
@@ -101,7 +137,8 @@ class GridPreviewActivity : AppCompatActivity() {
                 binding.btnGenerate.isEnabled = true
                 binding.btnSave.isEnabled = true
                 binding.btnSavePainted.isEnabled = true
-                binding.tvStatus.text = "Listo: ${w}x$h px (A4 @ $dpi DPI), punto $dotPx px"
+                binding.pbProgress.visibility = android.view.View.GONE
+                binding.tvStatus.text = "Listo: ${w}x$h px (A4 @ $dpi DPI), punto $dotPx px, método: ${binding.spGenerationMethod.selectedItem}"
             }
         }.start()
     }

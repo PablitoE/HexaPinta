@@ -9,6 +9,12 @@
     <string name="label_dot_diameter">Di\u00e1metro del punto (mm)</string>
     <string name="label_dpi">Resoluci\u00f3n (DPI)</string>
     <string name="label_color_set">Set de colores activo</string>
+    <string name="label_generation_method">Método de generación</string>
+    <string name="method_nearest">Más cercano (rápido)</string>
+    <string name="method_ssim_local">SSIM local (ventana 7x7)</string>
+    <string name="method_ssim_global">SSIM global (ventana 21x21, más lento)</string>
+    <string name="cb_unpainted">Dejar algunos hexágonos en blanco</string>
+    <string name="cb_black_symbols">Símbolos negros en B</string>
     <string name="label_a4_size">Tama\u00f1o salida: A4</string>
     <string name="title_grid">Vista previa - Imagen B y pintada</string>
     <string name="label_preview_b">Imagen B (guía)</string>
