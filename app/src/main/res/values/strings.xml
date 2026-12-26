@@ -32,6 +32,20 @@
     <string name="msg_circles_found">Circulos detectados: %d</string>
     <string name="msg_no_circles">No se detectaron circulos.</string>
     <string name="msg_circles_tips">Prueba con circulos grandes, solidos y sobre fondo simple.</string>
+    <string name="label_detect_settings">Ajustes de detecci\u00f3n</string>
+    <string name="label_tol">Tolerancia de relleno</string>
+    <string name="label_circ">Circularidad m\u00ednima</string>
+    <string name="label_minpix">Tama\u00f1o m\u00ednimo (px)</string>
+    <string name="label_disted">Distancia entre colores</string>
+    <string name="label_maxc">M\u00e1x. circulos</string>
+    <string name="btn_add_circle">Agregar c\u00edrculo manual</string>
+    <string name="label_circles_list">Circulos detectados</string>
+    <string name="dialog_add_title">Agregar c\u00edrculo manual</string>
+    <string name="dialog_add_x">X (px)</string>
+    <string name="dialog_add_y">Y (px)</string>
+    <string name="dialog_add_r">Radio (px)</string>
+    <string name="msg_manual_added">C\u00edrculo agregado.</string>
+    <string name="msg_invalid_circle">Coordenadas o radio inv\u00e1lidos.</string>
     <string name="action_delete">Eliminar</string>
     <string name="permission_storage">Se necesita acceso al almacenamiento.</string>
 </resources>

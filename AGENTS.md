@@ -16,7 +16,7 @@ App Android Kotlin (minSdk 24, compile/target 34, AGP 8.2.0, Kotlin 1.9.22, Grad
 - `GridPreviewActivity`: inputs (mm, DPI, set), `generateBoth` en `Thread`, previews, guardado/compartir; botones de guardado deshabilitados hasta generar.
 - `HexGridGenerator.generateBoth`: una pasada; por nodo promedia un círculo de A y elige el color más cercano de la paleta; dibuja B (símbolos `0.225*dotPx`, fondo blanco) y pintada (A cover-cropped + círculos `dotPx/2` a `PAINT_OPACITY = 0.8f`, source-over). Devuelve `Generated(guide, painted)`; recicla el cover.
 - `ColorLibrary`/`ColorSet`: JSON Gson en `filesDir/color_sets.json`; `ColorSet(name, colors: List<Int>)` con colores ARGB; caché en memoria.
-- `AddColorSetActivity`/`CircleDetector`: detectan círculos (buckets/flood fill) y agregan el set.
+- `AddColorSetActivity`/`CircleDetector`: detectan círculos para agregar sets. La detección pasa primero la imagen a escala de grises y expone `DetectionParams` configurable (maxWorkSize, bucketMinCount, maxBuckets, colorDedupeDist, floodTolerance, minPixels, circMin, aspectMin, aspectMax). `AddColorSetActivity` expone sliders para estos parámetros, lista de círculos con "Eliminar" y botón para agregar círculo manual (X/Y/radio en px de la imagen; color muestreado del centro del círculo).
 - `ColorLibraryActivity`: lista de sets; agregar permite seleccionar archivo o sacar foto con la cámara (permiso `CAMERA`, `TakePicture` y `FileProvider`), con recorte opcional vía uCrop antes de enviar a la detección.
 - `ImageUtils`: decode, `saveBitmapPng` en `getExternalFilesDir(DIRECTORY_DOWNLOADS)/HexaPinta`, `shareFile` vía FileProvider.
 

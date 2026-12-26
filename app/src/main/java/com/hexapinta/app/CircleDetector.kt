@@ -7,92 +7,114 @@ import java.util.ArrayDeque
 object CircleDetector {
     data class Circle(val x: Int, val y: Int, val r: Int, val color: Int)
 
-    fun detectColors(bmp: Bitmap): List<Circle> {
-        val work = fitToMax(bmp, 400)
-        val w = work.width
-        val h = work.height
+    data class DetectionParams(
+        val maxWorkSize: Int = 400,
+        val bucketMinCount: Int = 15,
+        val maxBuckets: Int = 32,
+        val colorDedupeDist: Int = 25,
+        val floodTolerance: Int = 28,
+        val minPixels: Int = 50,
+        val circMin: Float = 0.4f,
+        val aspectMin: Float = 0.65f,
+        val aspectMax: Float = 1.55f
+    )
+
+    fun detectColors(bmp: Bitmap, params: DetectionParams = DetectionParams()): List<Circle> {
+        val work = fitToMax(bmp, params.maxWorkSize)
+        val gray = toGrayscale(work)
+        val w = gray.width
+        val h = gray.height
         val total = w * h
 
-        val bucketCount = IntArray(4096)
-        val bucketSumR = IntArray(4096)
-        val bucketSumG = IntArray(4096)
-        val bucketSumB = IntArray(4096)
-        val bucketSampleX = IntArray(4096)
-        val bucketSampleY = IntArray(4096)
-        val bucketHas = BooleanArray(4096)
+        val bucketCount = IntArray(256)
+        val bucketSampleX = IntArray(256)
+        val bucketSampleY = IntArray(256)
+        val bucketHas = BooleanArray(256)
         val pixels = IntArray(total)
-        work.getPixels(pixels, 0, w, 0, 0, w, h)
+        gray.getPixels(pixels, 0, w, 0, 0, w, h)
         for (i in pixels.indices) {
-            val c = pixels[i]
-            val key = ((Color.red(c) shr 4) shl 8) or ((Color.green(c) shr 4) shl 4) or (Color.blue(c) shr 4)
-            bucketCount[key]++
-            bucketSumR[key] += Color.red(c)
-            bucketSumG[key] += Color.green(c)
-            bucketSumB[key] += Color.blue(c)
-            if (!bucketHas[key]) {
-                bucketHas[key] = true
-                bucketSampleX[key] = i % w
-                bucketSampleY[key] = i / w
+            val lum = Color.red(pixels[i])
+            bucketCount[lum]++
+            if (!bucketHas[lum]) {
+                bucketHas[lum] = true
+                bucketSampleX[lum] = i % w
+                bucketSampleY[lum] = i / w
             }
         }
 
-        val threshold = if (15 > total / 3000) 15 else total / 3000
-        val indices = IntArray(4096) { it }.filter { bucketCount[it] > threshold }
+        val threshold = max(params.bucketMinCount, total / 3000)
+        val indices = IntArray(256) { it }.filter { bucketCount[it] > threshold }
             .sortedByDescending { bucketCount[it] }
-            .take(32)
+            .take(params.maxBuckets)
 
         val visited = BooleanArray(total)
         val found = ArrayList<Circle>()
         val colorList = ArrayList<Int>()
 
-        for (key in indices) {
-            val repR = bucketSumR[key] / bucketCount[key]
-            val repG = bucketSumG[key] / bucketCount[key]
-            val repB = bucketSumB[key] / bucketCount[key]
-            val repColor = Color.rgb(repR, repG, repB)
+        for (lum in indices) {
+            val repColor = Color.argb(255, lum, lum, lum)
 
-            if (colorList.any { dist(repColor, it) < 40 }) continue
+            if (colorList.any { dist(repColor, it) < (params.colorDedupeDist * params.colorDedupeDist) }) continue
 
-            val sx = bucketSampleX[key]
-            val sy = bucketSampleY[key]
-            val region = floodFill(work, visited, sx, sy, repColor, 28)
+            val sx = bucketSampleX[lum]
+            val sy = bucketSampleY[lum]
+            val region = floodFill(gray, visited, sx, sy, repColor, params.floodTolerance)
             if (region.isEmpty()) continue
 
             var minX = Int.MAX_VALUE; var maxX = Int.MIN_VALUE
             var minY = Int.MAX_VALUE; var maxY = Int.MIN_VALUE
             for (p in region) {
-                minX = if (minX < p.first) minX else p.first; maxX = if (maxX > p.first) maxX else p.first
-                minY = if (minY < p.second) minY else p.second; maxY = if (maxY > p.second) maxY else p.second
+                minX = min(minX, p.first); maxX = max(maxX, p.first)
+                minY = min(minY, p.second); maxY = max(maxY, p.second)
             }
             val regionW = maxX - minX + 1
             val regionH = maxY - minY + 1
             val area = region.size.toDouble()
             val box = (regionW * regionH).toDouble()
             val circ = if (box > 0) area / box else 0.0
-            val aspect = regionW.toFloat() / if (1 > regionH) 1 else regionH
-            val minPixels = if (50 > total / 800) 50 else total / 800
+            val aspect = regionW.toFloat() / max(1, regionH)
+            val minPixels = max(params.minPixels, total / 800)
 
             if (region.size >= minPixels &&
-                aspect in 0.65f..1.55f &&
-                circ > 0.4) {
+                aspect in params.aspectMin..params.aspectMax &&
+                circ >= params.circMin) {
                 val cx = (minX + maxX) / 2
                 val cy = (minY + maxY) / 2
-                val rad = (if (regionW > regionH) regionW else regionH) / 2
+                val rad = maxOf(regionW, regionH) / 2
                 val scaleX = bmp.width.toFloat() / w
                 val scaleY = bmp.height.toFloat() / h
-                val minScale = if (scaleX < scaleY) scaleX else scaleY
+                val minScale = min(scaleX, scaleY)
                 val centerColor = averageRegionColor(bmp, (cx * scaleX).toInt(), (cy * scaleY).toInt(), (rad * minScale).toInt())
                 found.add(Circle((cx * scaleX).toInt(), (cy * scaleY).toInt(), (rad * minScale).toInt(), centerColor))
                 colorList.add(centerColor)
             }
         }
         work.recycle()
+        gray.recycle()
         return found
     }
 
+    private fun toGrayscale(bmp: Bitmap): Bitmap {
+        val w = bmp.width
+        val h = bmp.height
+        val gray = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val pixels = IntArray(w * h)
+        bmp.getPixels(pixels, 0, w, 0, 0, w, h)
+        for (i in pixels.indices) {
+            val c = pixels[i]
+            val r = Color.red(c)
+            val g = Color.green(c)
+            val b = Color.blue(c)
+            val lum = (0.299 * r + 0.587 * g + 0.114 * b).toInt()
+            pixels[i] = Color.argb(255, lum, lum, lum)
+        }
+        gray.setPixels(pixels, 0, w, 0, 0, w, h)
+        return gray
+    }
+
     private fun fitToMax(bmp: Bitmap, max: Int): Bitmap {
-        val maxDim = if (bmp.width > bmp.height) bmp.width else bmp.height
-        if (maxDim <= max) return bmp
+        val maxDim = maxOf(bmp.width, bmp.height)
+        if (maxDim <= max) return bmp.copy(Bitmap.Config.ARGB_8888, true)
         val scale = max.toFloat() / maxDim
         return Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true)
     }
@@ -102,7 +124,7 @@ object CircleDetector {
         val result = ArrayList<Pair<Int, Int>>()
         val stack = ArrayDeque<Pair<Int, Int>>()
         if (!inside(w, h, sx, sy)) return result
-        val tr = Color.red(target); val tg = Color.green(target); val tb = Color.blue(target)
+        val tr = Color.red(target)
         stack.push(sx to sy)
         while (stack.isNotEmpty()) {
             val (x, y) = stack.pop()
@@ -110,7 +132,7 @@ object CircleDetector {
             val idx = y * w + x
             if (visited[idx]) continue
             val c = bmp.getPixel(x, y)
-            if (dist(c, target) > tol) continue
+            if (abs(Color.red(c) - tr) > tol) continue
             visited[idx] = true
             result.add(x to y)
             stack.push((x + 1) to y)
@@ -127,8 +149,8 @@ object CircleDetector {
         val w = bmp.width; val h = bmp.height
         val r2 = radius * radius
         var rr = 0; var gg = 0; var bb = 0; var n = 0
-        for (y in (if (0 > cy - radius) 0 else cy - radius)..(if (h - 1 < cy + radius) h - 1 else cy + radius)) {
-            for (x in (if (0 > cx - radius) 0 else cx - radius)..(if (w - 1 < cx + radius) w - 1 else cx + radius)) {
+        for (y in max(0, cy - radius)..min(h - 1, cy + radius)) {
+            for (x in max(0, cx - radius)..min(w - 1, cx + radius)) {
                 val dx = x - cx; val dy = y - cy
                 if (dx * dx + dy * dy <= r2) {
                     val c = bmp.getPixel(x, y)
@@ -145,4 +167,10 @@ object CircleDetector {
         val db = Color.blue(a) - Color.blue(b)
         return dr * dr + dg * dg + db * db
     }
+
+    private fun min(a: Int, b: Int): Int = if (a < b) a else b
+    private fun max(a: Int, b: Int): Int = if (a > b) a else b
+    private fun maxOf(a: Int, b: Int): Int = if (a > b) a else b
+    private fun min(a: Float, b: Float): Float = if (a < b) a else b
+    private fun abs(v: Int): Int = if (v < 0) -v else v
 }

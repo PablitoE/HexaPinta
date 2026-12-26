@@ -8,7 +8,7 @@ App Android en Kotlin que genera una imagen **B** en A4 a partir de una imagen *
 - Elegir un set de colores; la biblioteca empieza vacía y se alimenta detectando círculos en una imagen de referencia.
 - Generar B (símbolos sobre blanco) y la pintada (A con círculos al 80% de opacidad, composición source-over; los solapes se mezclan).
 - Ver las dos previews y guardar/compartir cada una como PNG.
-- Gestión de sets: agregar/detectar o eliminar. Al agregar un set se puede elegir una imagen de archivo o sacar foto con la cámara; al sacar foto se puede recortar antes de detectar círculos.
+- Gestión de sets: agregar/detectar o eliminar. Al agregar un set se puede elegir una imagen de archivo o sacar foto con la cámara; al sacar foto se puede recortar antes de detectar círculos. La detección pasa primero la imagen a escala de grises y permite ajustar (sliders) tolerancia de relleno, circularidad mínima, tamaño mínimo, distancia entre colores y máximo de círculos, además de agregar o eliminar círculos manualmente (X/Y/radio en píxeles de la imagen).
 
 ## Requisitos
 
@@ -37,7 +37,7 @@ Si no existe `local.properties`, crearlo con `sdk.dir=/ruta/al/Android/Sdk` (no 
   - `GridPreviewActivity`: inputs, generación en background, previews, guardado/compartir.
   - `HexGridGenerator`: `generateBoth` calcula los colores por nodo y dibuja B y la pintada en una sola pasada.
   - `ColorLibrary` / `ColorSet`: persistencia JSON de sets (`filesDir/color_sets.json`).
-  - `AddColorSetActivity` / `CircleDetector`: detección de círculos para agregar sets.
+  - `AddColorSetActivity` / `CircleDetector`: detección de círculos para agregar sets. La detección convierte primero a escala de grises y expone `DetectionParams` configurable (tolerancia de relleno, circularidad mínima, tamaño mínimo, distancia entre colores, máximo de círculos); la actividad muestra sliders, lista de círculos y permite agregar o eliminar círculos manualmente.
   - `ImageUtils`: decodificación, guardado PNG y share vía FileProvider.
   - `ColorLibraryActivity`: lista de sets; agregar permite seleccionar archivo o sacar foto con la cámara (`CAMERA`, `TakePicture` con `FileProvider`), con recorte opcional vía uCrop antes de enviar a la detección.
 - Recursos en `app/src/main/res/` (layouts, strings, temas).
