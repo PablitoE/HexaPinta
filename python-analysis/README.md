@@ -21,8 +21,27 @@ opencv-python-headless 5.1.0.95).
 python -m venv .venv
 .venv/bin/pip install -r python-analysis/requirements.txt
 .venv/bin/python python-analysis/make_color_sets.py   # regenera sets
-.venv/bin/python python-analysis/run_benchmark.py     # benchmark completo
+.venv/bin/python python-analysis/run_benchmark.py     # benchmark base (5 mm, sigma 0.5)
 ```
+
+El benchmark acepta parámetros para ensayar otra geometría, paleta o ventana:
+
+```sh
+.venv/bin/python python-analysis/run_benchmark.py \
+  --dot-mm 8 --sigma-cells 1.0 \
+  --manifest python-analysis/sets/cmy_test_manifest.json \
+  --tag 8mm_cmy --sigma-sweep 0.5,0.75,1.0,1.5
+```
+
+- `--dot-mm`: tamaño del círculo/hexágono en mm (default `5.0`).
+- `--sigma-cells`: sigma de la ventana SSIM en unidades de `dotPx` (default
+  `0.5`); se usa tanto para optimizar `fast`/`ideal` como para la métrica
+  principal `ssim_grid_rgb`/`ssim_grid_luma`.
+- `--manifest`: archivo imagen→set (default `sets/test_manifest.json`).
+- `--tag`: subcarpeta bajo `results/` y `previews/` para no sobrescribir el
+  benchmark base.
+- `--sigma-sweep`: barrido de sigmas; optimiza `fast`/`ideal` con cada valor y
+  evalúa todos los pintados con todas las sigmas (`results/<tag>/sigma_sweep.json`).
 
 Verificación opcional de la implementación Kotlin (`SsimGridOptimizer.kt`)
 contra este modelo Python (requiere JDK 17 y `kotlinc` 1.9.22; no se instala
@@ -36,6 +55,7 @@ El benchmark tarda aproximadamente un minuto y regenera:
 
 - `results/benchmark_results.csv` y `.json`: una fila por imagen y método.
 - `results/summary.json`: promedios por método.
+- `results/sigma_sweep.json`: si se pide `--sigma-sweep`, matriz optimizar×evaluar.
 - `previews/<imagen>_comparison.png`: montaje A, app (más cercano + blanco,
   SSIM global), referencia más cercano + blanco, nuevo rápido y nuevo óptimo.
 - `previews/<imagen>_<método>.png`: imágenes pintadas individuales.
@@ -156,6 +176,95 @@ barato que `ideal`. En el benchmark el primer método nuevo incluye la
 compilación JIT de Numba; por eso los promedios de tiempo de `fast`/`ideal`
 quedan inflados y varían entre ejecuciones.
 
+## Ensayo A4 a 8 mm con CMY y ventana con peso en los 6 vecinos
+
+Motivación: con círculos de 8 mm sobre A4 a 300 DPI (`dotPx = 94.49`, 1188
+nodos; la evaluación se hace a 45 DPI con `dotPx = 14.17`, la misma grilla
+física) la grilla es mucho más gruesa que a 5 mm (2975 nodos), así que la
+paleta y la ventana SSIM pesan más. Se ensayó el set **CMY process estándar**
+(`#00AEEF`, `#EC008C`, `#FFF200`) más blanco (`sets/cmy_test_manifest.json`) y,
+para comparar, los 5 sets anteriores de 6–10 colores (`sets/test_manifest.json`).
+La ventana principal es `sigma = 1.0·dotPx` (soporte truncado a 3σ ≈ 3
+hexágonos de radio), con un barrido de `0.5, 0.75, 1.0, 1.5`.
+
+Peso relativo de la gaussiana 2D respecto del centro en un vecino inmediato
+(distancia `1·dotPx`) y en la corona siguiente (`√3·dotPx`):
+
+| `sigma_cells` | 1 vecino / centro | 6 vecinos / centro | `√3·dot` / centro | radio 3σ |
+|---:|---:|---:|---:|---:|
+| 0.5 | 0.135 | 0.812 | 0.002 | 1.5·dot |
+| 0.75 | 0.411 | 2.467 | 0.069 | 2.25·dot |
+| **1.0** | **0.607** | **3.639** | **0.223** | 3·dot |
+| 1.5 | 0.801 | 4.804 | 0.513 | 4.5·dot |
+
+Con `sigma = 0.5·dotPx` los 6 vecinos inmediatos pesan en total menos que el
+propio nodo (~0.81×) y la segunda corona prácticamente no aporta; con
+`sigma = 1.0·dotPx` cada vecino inmediato pesa ~61 % del centro (3.64× en total)
+y la ventana abarca varios hexágonos, que es lo buscado.
+
+Promedio de SSIM grilla RGB sobre las 5 imágenes con `dot = 8 mm` y
+`sigma = 1.0` (`results/8mm_cmy/summary.json`, `results/8mm_sets/summary.json`):
+
+| Método | CMY (3 colores) | Sets 6–10 colores |
+|---|---:|---:|
+| `existing_nearest` | 0.3941 | 0.7468 |
+| `existing_nearest_unpainted` | 0.5196 | 0.7877 |
+| `existing_ssim_local` | 0.1816 | 0.2247 |
+| `existing_ssim_global` | 0.1916 | 0.2484 |
+| `existing_ssim_global_unpainted` | 0.3977 | 0.4887 |
+| `nearest_white` | 0.6373 | 0.7855 |
+| **`fast` (`SSIM_RAPIDO`)** | **0.6564** | **0.7996** |
+| **`ideal` (`SSIM_OPTIMO`)** | **0.6575** | **0.8018** |
+
+SSIM grilla RGB por imagen con CMY (`sigma = 1.0`):
+
+| Imagen | App más cercano + blanco | `nearest_white` | `fast` | `ideal` |
+|---|---:|---:|---:|---:|
+| Loro | 0.6311 | 0.6743 | 0.6904 | **0.6917** |
+| Minnie | 0.5996 | 0.6533 | 0.6698 | **0.6712** |
+| Flor retro | 0.5797 | 0.6204 | 0.6304 | **0.6312** |
+| Elsa | 0.3365 | 0.5019 | 0.5460 | **0.5481** |
+| Santa | 0.4512 | 0.7364 | 0.7452 | **0.7454** |
+
+Sensibilidad al sigma (promedio de `ideal` evaluado con cada sigma; fila =
+sigma usada al optimizar, columna = sigma de evaluación). Se comparan valores
+dentro de una misma columna:
+
+| CMY (`results/8mm_cmy/sigma_sweep.json`) | eval 0.5 | eval 0.75 | eval 1.0 | eval 1.5 | tiempo |
+|---|---:|---:|---:|---:|---:|
+| optimiza σ=0.5 | 0.6439 | 0.6472 | 0.6508 | 0.6563 | 0.417 s |
+| optimiza σ=0.75 | 0.6422 | 0.6497 | 0.6562 | 0.6646 | 0.622 s |
+| **optimiza σ=1.0** | 0.6392 | 0.6487 | **0.6575** | 0.6682 | 0.840 s |
+| optimiza σ=1.5 | 0.6361 | 0.6455 | 0.6559 | 0.6709 | 1.680 s |
+
+| Sets 6–10 colores (`results/8mm_sets/sigma_sweep.json`) | eval 0.5 | eval 0.75 | eval 1.0 | eval 1.5 | tiempo |
+|---|---:|---:|---:|---:|---:|
+| optimiza σ=0.5 | 0.7606 | 0.7819 | 0.7966 | 0.8162 | 0.376 s |
+| optimiza σ=0.75 | 0.7582 | 0.7841 | 0.8006 | 0.8209 | 0.630 s |
+| **optimiza σ=1.0** | 0.7558 | 0.7836 | **0.8018** | 0.8233 | 0.989 s |
+| optimiza σ=1.5 | 0.7530 | 0.7813 | 0.8012 | 0.8247 | 1.697 s |
+
+Comprobación adicional a 5 mm (`results/5mm_s1/sigma_sweep.json`): al evaluar
+con `sigma = 1.0`, optimizar con σ=1.0 da 0.8362 frente a 0.8314 de σ=0.5 (y
+0.8535 frente a 0.8469 evaluando con σ=1.5), con ~2× el costo.
+
+Conclusiones del ensayo:
+
+1. `sigma = 1.0·dotPx` es el mejor compromiso: da peso real a los 6 vecinos y
+   a la segunda corona, maximiza el SSIM evaluado con esa misma ventana tanto
+   en CMY como en los sets de 6–10 colores, y cuesta ~2× σ=0.5 (mientras que
+   σ=1.5 cuesta ~4× y solo mejora cuando la evaluación ya usa σ=1.5).
+2. Con 8 mm y solo CMY+blanco el SSIM cae a ~0.657 frente a ~0.802 con paletas
+   de 6–10 colores: la limitación es la paleta de 3 colores, no la ventana. Aun
+   así, los métodos nuevos superan a `nearest_white` en +0.020 de promedio y
+   en +0.046 en Elsa (donde la optimización compensa mejor la falta de tonos).
+3. El blanco como candidato sigue siendo decisivo: `existing_nearest` (sin
+   blanco general) marca 0.3941 en CMY y `nearest_white` 0.6373.
+4. `fast` captura ~99.8 % del SSIM de `ideal` con la mitad o menos de tiempo,
+   por lo que sigue siendo la opción preferida si el costo en Android importa.
+5. La app (`SsimGridOptimizer.kt`) hoy usa `sigma = 0.5·dotPx`; este ensayo
+   sugiere subirla a `1.0·dotPx` si se quiere la ventana con más peso vecinal.
+
 ## Verificación de la implementación Android
 
 `verify_kotlin.py` compila `app/src/main/java/com/hexapinta/app/SsimGridOptimizer.kt`
@@ -179,9 +288,11 @@ compara contra `method_fast` y `method_ideal` de Python:
    sin elevar al cuadrado y cálculo sobre un disco pintado aislado en vez de la
    imagen compuesta. Agregar blanco al método más cercano ya sube el promedio a
    ~0.79.
-2. Optimizar la métrica con ventana relativa al hexágono (`sigma = 0.5·dotPx`)
-   es estable y convergente con ICM determinista; la difusión de error ayuda
-   sobre todo en Elsa y Santa tras ICM.
+2. Optimizar la métrica con ventana relativa al hexágono (`sigma = 0.5·dotPx`
+   en el benchmark base) es estable y convergente con ICM determinista; la
+   difusión de error ayuda sobre todo en Elsa y Santa tras ICM. El ensayo a 8 mm
+   muestra que `sigma = 1.0·dotPx` da mejor resultado al ponderar los 6 vecinos
+   (ver sección correspondiente).
 3. El stride de la subgrilla puede ser grueso (`dotPx/1.5` para el ideal,
    `dotPx` para el rápido) sin pérdida apreciable (~0.001 o menos), lo que
    reduce mucho el costo de cómputo.

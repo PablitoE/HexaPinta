@@ -1,16 +1,17 @@
 """Benchmark comparativo de todos los métodos (existentes y nuevos).
 
 - Los métodos existentes de la app se evalúan tomando las decisiones de color
-  con la imagen A a resolución real de la app (A4 @ 300 DPI, punto de 5 mm),
-  porque sus ventanas SSIM (7x7 y 21x21 px) son fijas en píxeles.
+  con la imagen A a resolución real de la app (A4 @ 300 DPI, punto configurable
+  con --dot-mm), porque sus ventanas SSIM (7x7 y 21x21 px) son fijas en píxeles.
 - Los métodos nuevos usan ventanas relativas al tamaño del hexágono, por lo que
   son invariantes a la escala; se ejecutan a resolución de trabajo 45 DPI
-  (372x526 px, punto 8.86 px, ~2975 nodos, misma grilla física que A4 300 DPI).
+  (372x526 px, misma grilla física que A4 300 DPI).
 - La imagen pintada de todos se renderiza con el mismo modelo de compositing a
   45 DPI y se evalúa con las mismas métricas.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import sys
@@ -31,15 +32,17 @@ import methods as M
 
 EVAL_DPI = 45.0
 DOT_MM = 5.0
+SIGMA_CELLS = 0.5
 APP_DPI = 300.0
+SIGMA_SWEEP = (0.5, 0.75, 1.0, 1.5)
 
 
-def render_and_metrics(model, cover, colors):
+def render_and_metrics(model, cover, colors, sigma_cells=SIGMA_CELLS):
     painted = paint_image(model, cover, colors.astype(np.float32))
     dot = model.dot_px
     return painted, {
-        "ssim_grid_rgb": round(ssim_grid(cover, painted, dot, 0.5, "rgb"), 4),
-        "ssim_grid_luma": round(ssim_grid(cover, painted, dot, 0.5, "luma"), 4),
+        "ssim_grid_rgb": round(ssim_grid(cover, painted, dot, sigma_cells, "rgb"), 4),
+        "ssim_grid_luma": round(ssim_grid(cover, painted, dot, sigma_cells, "luma"), 4),
         "ssim_grid_rgb_s1": round(ssim_grid(cover, painted, dot, 1.0, "rgb"), 4),
         "ssim_std_luma": round(ssim_skimage_luma(cover, painted), 4),
         "ssim_std_rgb": round(ssim_skimage_rgb(cover, painted), 4),
@@ -74,20 +77,40 @@ def make_montage(cover, panels, labels, out_path):
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--dot-mm", type=float, default=DOT_MM,
+                    help="tamaño del hexágono en mm (default: 5.0)")
+    ap.add_argument("--sigma-cells", type=float, default=SIGMA_CELLS,
+                    help="sigma de la ventana SSIM en unidades de dotPx (default: 0.5)")
+    ap.add_argument("--manifest", type=Path, default=HERE / "sets" / "test_manifest.json",
+                    help="JSON con imagen/set/paleta a evaluar")
+    ap.add_argument("--tag", default="",
+                    help="subcarpeta de resultados/previews (default: raíz, acceso directo)")
+    ap.add_argument("--sigma-sweep", default="",
+                    help="barrido de sigmas coma-separados para análisis de sensibilidad "
+                         "(p. ej. 0.5,0.75,1.0,1.5); optimiza fast/ideal con cada sigma")
+    args = ap.parse_args()
+
+    dot_mm = args.dot_mm
+    sigma_cells = args.sigma_cells
+    sweep = [float(v) for v in args.sigma_sweep.split(",") if v.strip()]
     out_w, out_h = a4_size(EVAL_DPI)
-    dot = mm_to_px(DOT_MM, EVAL_DPI)
+    dot = mm_to_px(dot_mm, EVAL_DPI)
     model = build_coverage_model(out_w, out_h, dot)
     full_w, full_h = a4_size(APP_DPI)
-    full_dot = mm_to_px(DOT_MM, APP_DPI)
+    full_dot = mm_to_px(dot_mm, APP_DPI)
+    print(f"dot_mm={dot_mm} sigma_cells={sigma_cells} "
+          f"dotPx@45dpi={dot:.2f} dotPx@300dpi={full_dot:.2f} "
+          f"nodos={model.n_nodes}", flush=True)
 
-    manifest = json.loads((HERE / "sets" / "test_manifest.json").read_text())
-    results_dir = HERE / "results"
-    previews_dir = HERE / "previews"
-    results_dir.mkdir(exist_ok=True)
-    previews_dir.mkdir(exist_ok=True)
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    results_dir = HERE / "results" / args.tag if args.tag else HERE / "results"
+    previews_dir = HERE / "previews" / args.tag if args.tag else HERE / "previews"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    previews_dir.mkdir(parents=True, exist_ok=True)
 
-    # cache de portadas a resolución de evaluación
     rows = []
+    sweep_rows = []
     for item in manifest:
         fname = item["image"]
         set_name = item["set_name"]
@@ -128,22 +151,21 @@ def main():
         methods_colors["nearest_white"] = M.method_nearest_white(model, cover, pal)
         timings["nearest_white"] = time.time() - t0
 
-        # --- método simple nuevo ---
+        # --- métodos nuevos con la sigma elegida ---
         t0 = time.time()
-        fast = M.method_fast(model, cover, pal)
+        fast = M.method_fast(model, cover, pal, sigma_cells=sigma_cells)
         timings["fast"] = time.time() - t0
         methods_colors["fast"] = fast["colors_rgb"]
 
-        # --- método ideal nuevo ---
         t0 = time.time()
-        ideal = M.method_ideal(model, cover, pal)
+        ideal = M.method_ideal(model, cover, pal, sigma_cells=sigma_cells)
         timings["ideal"] = time.time() - t0
         methods_colors["ideal"] = ideal.colors_rgb
 
         metrics_by_method = {}
         painted_by_method = {}
         for key, cols in methods_colors.items():
-            painted, metrics = render_and_metrics(model, cover, cols)
+            painted, metrics = render_and_metrics(model, cover, cols, sigma_cells)
             metrics_by_method[key] = metrics
             painted_by_method[key] = painted
             row = {
@@ -158,6 +180,25 @@ def main():
                   f"gridLuma={metrics['ssim_grid_luma']:.4f} "
                   f"stdLuma={metrics['ssim_std_luma']:.4f} t={timings[key]:.2f}s",
                   flush=True)
+
+        # --- barrido de sigmas: optimizar y evaluar en todas las sigmas ---
+        if sweep:
+            variants = [("nearest_white", methods_colors["nearest_white"], 0.0)]
+            for s in sweep:
+                t0 = time.time()
+                f = M.method_fast(model, cover, pal, sigma_cells=s)
+                variants.append((f"fast@s{s:g}", f["colors_rgb"], time.time() - t0))
+                t0 = time.time()
+                id_ = M.method_ideal(model, cover, pal, sigma_cells=s)
+                variants.append((f"ideal@s{s:g}", id_.colors_rgb, time.time() - t0))
+            for key, cols, elapsed in variants:
+                painted = paint_image(model, cover, cols.astype(np.float32))
+                ev = {f"eval_s{s:g}": round(ssim_grid(cover, painted, dot, s, "rgb"), 4)
+                      for s in sweep}
+                sweep_rows.append({
+                    "image": fname, "set": set_name, "method": key,
+                    **ev, "time_s": round(elapsed, 3),
+                })
 
         # --- previews ---
         panels = [
@@ -191,7 +232,7 @@ def main():
     (results_dir / "benchmark_results.json").write_text(
         json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # resumen por método (promedio entre las 5 imágenes)
+    # resumen por método (promedio entre las imágenes del manifiesto)
     method_order = [
         "existing_nearest", "existing_nearest_unpainted",
         "existing_ssim_local", "existing_ssim_local_unpainted",
@@ -207,11 +248,32 @@ def main():
                         "avg_time_s": round(float(np.mean([r["time_s"] for r in sel])), 3)})
     (results_dir / "summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("\n=== RESUMEN PROMEDIO ===")
+    print(f"\n=== RESUMEN PROMEDIO (dot={dot_mm}mm, sigma={sigma_cells}) ===")
     for s in summary:
         print(f"{s['method']:32s} gridRGB={s['ssim_grid_rgb']:.4f} "
               f"gridLuma={s['ssim_grid_luma']:.4f} stdLuma={s['ssim_std_luma']:.4f} "
               f"t={s['avg_time_s']:.3f}s")
+
+    if sweep:
+        sweep_summary = []
+        for key in ["nearest_white"] + [f"{m}@s{s:g}" for s in sweep
+                                        for m in ("fast", "ideal")]:
+            sel = [r for r in sweep_rows if r["method"] == key]
+            avg = {f"eval_s{s:g}": round(float(np.mean([r[f"eval_s{s:g}"] for r in sel])), 4)
+                   for s in sweep}
+            sweep_summary.append({
+                "method": key, **avg,
+                "avg_time_s": round(float(np.mean([r["time_s"] for r in sel])), 3),
+            })
+        (results_dir / "sigma_sweep.json").write_text(
+            json.dumps({"dot_mm": dot_mm, "sweep": sweep,
+                        "rows": sweep_rows, "summary": sweep_summary},
+                       indent=2, ensure_ascii=False), encoding="utf-8")
+        print("\n=== BARRIDO DE SIGMAS (promedio) ===")
+        for s in sweep_summary:
+            print(f"{s['method']:18s} " + " ".join(
+                f"eval_s{g:g}={s[f'eval_s{g:g}']:.4f}" for g in sweep) +
+                f" t={s['avg_time_s']:.3f}s")
 
 
 if __name__ == "__main__":

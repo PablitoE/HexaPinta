@@ -1,0 +1,535 @@
+{
+  "dot_mm": 8.0,
+  "sweep": [
+    0.5,
+    0.75,
+    1.0,
+    1.5
+  ],
+  "rows": [
+    {
+      "image": "9f0a36be7ddcb2f462fbf54955a65ddd.jpg",
+      "set": "Loro (6 colores)",
+      "method": "nearest_white",
+      "eval_s0.5": 0.7805,
+      "eval_s0.75": 0.7999,
+      "eval_s1": 0.8155,
+      "eval_s1.5": 0.8377,
+      "time_s": 0.0
+    },
+    {
+      "image": "9f0a36be7ddcb2f462fbf54955a65ddd.jpg",
+      "set": "Loro (6 colores)",
+      "method": "fast@s0.5",
+      "eval_s0.5": 0.7893,
+      "eval_s0.75": 0.8068,
+      "eval_s1": 0.8195,
+      "eval_s1.5": 0.839,
+      "time_s": 0.167
+    },
+    {
+      "image": "9f0a36be7ddcb2f462fbf54955a65ddd.jpg",
+      "set": "Loro (6 colores)",
+      "method": "ideal@s0.5",
+      "eval_s0.5": 0.789,
+      "eval_s0.75": 0.8073,
+      "eval_s1": 0.8197,
+      "eval_s1.5": 0.8383,
+      "time_s": 0.311
+    },
+    {
+      "image": "9f0a36be7ddcb2f462fbf54955a65ddd.jpg",
+      "set": "Loro (6 colores)",
+      "method": "fast@s0.75",
+      "eval_s0.5": 0.7874,
+      "eval_s0.75": 0.8087,
+      "eval_s1": 0.8231,
+      "eval_s1.5": 0.8436,
+      "time_s": 0.215
+    },
+    {
+      "image": "9f0a36be7ddcb2f462fbf54955a65ddd.jpg",
+      "set": "Loro (6 colores)",
+      "method": "ideal@s0.75",
+      "eval_s0.5": 0.7866,
+      "eval_s0.75": 0.8095,
+      "eval_s1": 0.8235,
+      "eval_s1.5": 0.8427,
+      "time_s": 0.487
+    },
+    {
+      "image": "9f0a36be7ddcb2f462fbf54955a65ddd.jpg",
+      "set": "Loro (6 colores)",
+      "method": "fast@s1",
+      "eval_s0.5": 0.7849,
+      "eval_s0.75": 0.8082,
+      "eval_s1": 0.8239,
+      "eval_s1.5": 0.845,
+      "time_s": 0.285
+    },
+    {
+      "image": "9f0a36be7ddcb2f462fbf54955a65ddd.jpg",
+      "set": "Loro (6 colores)",
+      "method": "ideal@s1",
+      "eval_s0.5": 0.7851,
+      "eval_s0.75": 0.8087,
+      "eval_s1": 0.8244,
+      "eval_s1.5": 0.845,
+      "time_s": 0.734
+    },
+    {
+      "image": "9f0a36be7ddcb2f462fbf54955a65ddd.jpg",
+      "set": "Loro (6 colores)",
+      "method": "fast@s1.5",
+      "eval_s0.5": 0.7823,
+      "eval_s0.75": 0.8062,
+      "eval_s1": 0.8234,
+      "eval_s1.5": 0.8461,
+      "time_s": 0.44
+    },
+    {
+      "image": "9f0a36be7ddcb2f462fbf54955a65ddd.jpg",
+      "set": "Loro (6 colores)",
+      "method": "ideal@s1.5",
+      "eval_s0.5": 0.7813,
+      "eval_s0.75": 0.8058,
+      "eval_s1": 0.8232,
+      "eval_s1.5": 0.8461,
+      "time_s": 1.125
+    },
+    {
+      "image": "dibujo-Minnie-mouse-paso14.jpg",
+      "set": "Minnie (7 colores)",
+      "method": "nearest_white",
+      "eval_s0.5": 0.7546,
+      "eval_s0.75": 0.7709,
+      "eval_s1": 0.7813,
+      "eval_s1.5": 0.7983,
+      "time_s": 0.0
+    },
+    {
+      "image": "dibujo-Minnie-mouse-paso14.jpg",
+      "set": "Minnie (7 colores)",
+      "method": "fast@s0.5",
+      "eval_s0.5": 0.7636,
+      "eval_s0.75": 0.7783,
+      "eval_s1": 0.7867,
+      "eval_s1.5": 0.8011,
+      "time_s": 0.169
+    },
+    {
+      "image": "dibujo-Minnie-mouse-paso14.jpg",
+      "set": "Minnie (7 colores)",
+      "method": "ideal@s0.5",
+      "eval_s0.5": 0.7641,
+      "eval_s0.75": 0.7787,
+      "eval_s1": 0.7871,
+      "eval_s1.5": 0.8015,
+      "time_s": 0.314
+    },
+    {
+      "image": "dibujo-Minnie-mouse-paso14.jpg",
+      "set": "Minnie (7 colores)",
+      "method": "fast@s0.75",
+      "eval_s0.5": 0.761,
+      "eval_s0.75": 0.7805,
+      "eval_s1": 0.7911,
+      "eval_s1.5": 0.806,
+      "time_s": 0.22
+    },
+    {
+      "image": "dibujo-Minnie-mouse-paso14.jpg",
+      "set": "Minnie (7 colores)",
+      "method": "ideal@s0.75",
+      "eval_s0.5": 0.7616,
+      "eval_s0.75": 0.781,
+      "eval_s1": 0.7912,
+      "eval_s1.5": 0.8057,
+      "time_s": 0.556
+    },
+    {
+      "image": "dibujo-Minnie-mouse-paso14.jpg",
+      "set": "Minnie (7 colores)",
+      "method": "fast@s1",
+      "eval_s0.5": 0.7595,
+      "eval_s0.75": 0.7802,
+      "eval_s1": 0.7916,
+      "eval_s1.5": 0.8071,
+      "time_s": 0.286
+    },
+    {
+      "image": "dibujo-Minnie-mouse-paso14.jpg",
+      "set": "Minnie (7 colores)",
+      "method": "ideal@s1",
+      "eval_s0.5": 0.7592,
+      "eval_s0.75": 0.7804,
+      "eval_s1": 0.792,
+      "eval_s1.5": 0.8073,
+      "time_s": 0.838
+    },
+    {
+      "image": "dibujo-Minnie-mouse-paso14.jpg",
+      "set": "Minnie (7 colores)",
+      "method": "fast@s1.5",
+      "eval_s0.5": 0.7561,
+      "eval_s0.75": 0.7776,
+      "eval_s1": 0.7906,
+      "eval_s1.5": 0.8079,
+      "time_s": 0.438
+    },
+    {
+      "image": "dibujo-Minnie-mouse-paso14.jpg",
+      "set": "Minnie (7 colores)",
+      "method": "ideal@s1.5",
+      "eval_s0.5": 0.7567,
+      "eval_s0.75": 0.7783,
+      "eval_s1": 0.7912,
+      "eval_s1.5": 0.8081,
+      "time_s": 1.722
+    },
+    {
+      "image": "estilo-retro-flor-enferma_24908-82233.jpg",
+      "set": "Flor retro (8 colores)",
+      "method": "nearest_white",
+      "eval_s0.5": 0.703,
+      "eval_s0.75": 0.7148,
+      "eval_s1": 0.7331,
+      "eval_s1.5": 0.7601,
+      "time_s": 0.0
+    },
+    {
+      "image": "estilo-retro-flor-enferma_24908-82233.jpg",
+      "set": "Flor retro (8 colores)",
+      "method": "fast@s0.5",
+      "eval_s0.5": 0.7119,
+      "eval_s0.75": 0.7254,
+      "eval_s1": 0.7407,
+      "eval_s1.5": 0.7625,
+      "time_s": 0.168
+    },
+    {
+      "image": "estilo-retro-flor-enferma_24908-82233.jpg",
+      "set": "Flor retro (8 colores)",
+      "method": "ideal@s0.5",
+      "eval_s0.5": 0.7128,
+      "eval_s0.75": 0.7261,
+      "eval_s1": 0.7405,
+      "eval_s1.5": 0.7611,
+      "time_s": 0.315
+    },
+    {
+      "image": "estilo-retro-flor-enferma_24908-82233.jpg",
+      "set": "Flor retro (8 colores)",
+      "method": "fast@s0.75",
+      "eval_s0.5": 0.7092,
+      "eval_s0.75": 0.7287,
+      "eval_s1": 0.7455,
+      "eval_s1.5": 0.7665,
+      "time_s": 0.217
+    },
+    {
+      "image": "estilo-retro-flor-enferma_24908-82233.jpg",
+      "set": "Flor retro (8 colores)",
+      "method": "ideal@s0.75",
+      "eval_s0.5": 0.7094,
+      "eval_s0.75": 0.7292,
+      "eval_s1": 0.7457,
+      "eval_s1.5": 0.7663,
+      "time_s": 0.555
+    },
+    {
+      "image": "estilo-retro-flor-enferma_24908-82233.jpg",
+      "set": "Flor retro (8 colores)",
+      "method": "fast@s1",
+      "eval_s0.5": 0.7066,
+      "eval_s0.75": 0.7279,
+      "eval_s1": 0.7465,
+      "eval_s1.5": 0.7689,
+      "time_s": 0.284
+    },
+    {
+      "image": "estilo-retro-flor-enferma_24908-82233.jpg",
+      "set": "Flor retro (8 colores)",
+      "method": "ideal@s1",
+      "eval_s0.5": 0.7066,
+      "eval_s0.75": 0.7282,
+      "eval_s1": 0.7467,
+      "eval_s1.5": 0.769,
+      "time_s": 0.844
+    },
+    {
+      "image": "estilo-retro-flor-enferma_24908-82233.jpg",
+      "set": "Flor retro (8 colores)",
+      "method": "fast@s1.5",
+      "eval_s0.5": 0.705,
+      "eval_s0.75": 0.7252,
+      "eval_s1": 0.7452,
+      "eval_s1.5": 0.7702,
+      "time_s": 0.438
+    },
+    {
+      "image": "estilo-retro-flor-enferma_24908-82233.jpg",
+      "set": "Flor retro (8 colores)",
+      "method": "ideal@s1.5",
+      "eval_s0.5": 0.7054,
+      "eval_s0.75": 0.7255,
+      "eval_s1": 0.7454,
+      "eval_s1.5": 0.7705,
+      "time_s": 1.34
+    },
+    {
+      "image": "il_fullxfull.6657577896_e3fe.jpg",
+      "set": "Elsa (10 colores)",
+      "method": "nearest_white",
+      "eval_s0.5": 0.6553,
+      "eval_s0.75": 0.6988,
+      "eval_s1": 0.7303,
+      "eval_s1.5": 0.7707,
+      "time_s": 0.0
+    },
+    {
+      "image": "il_fullxfull.6657577896_e3fe.jpg",
+      "set": "Elsa (10 colores)",
+      "method": "fast@s0.5",
+      "eval_s0.5": 0.6763,
+      "eval_s0.75": 0.7166,
+      "eval_s1": 0.7448,
+      "eval_s1.5": 0.7806,
+      "time_s": 0.166
+    },
+    {
+      "image": "il_fullxfull.6657577896_e3fe.jpg",
+      "set": "Elsa (10 colores)",
+      "method": "ideal@s0.5",
+      "eval_s0.5": 0.6781,
+      "eval_s0.75": 0.7175,
+      "eval_s1": 0.745,
+      "eval_s1.5": 0.7801,
+      "time_s": 0.419
+    },
+    {
+      "image": "il_fullxfull.6657577896_e3fe.jpg",
+      "set": "Elsa (10 colores)",
+      "method": "fast@s0.75",
+      "eval_s0.5": 0.6759,
+      "eval_s0.75": 0.7202,
+      "eval_s1": 0.7499,
+      "eval_s1.5": 0.7861,
+      "time_s": 0.219
+    },
+    {
+      "image": "il_fullxfull.6657577896_e3fe.jpg",
+      "set": "Elsa (10 colores)",
+      "method": "ideal@s0.75",
+      "eval_s0.5": 0.6781,
+      "eval_s0.75": 0.7226,
+      "eval_s1": 0.7522,
+      "eval_s1.5": 0.7883,
+      "time_s": 0.684
+    },
+    {
+      "image": "il_fullxfull.6657577896_e3fe.jpg",
+      "set": "Elsa (10 colores)",
+      "method": "fast@s1",
+      "eval_s0.5": 0.6744,
+      "eval_s0.75": 0.7203,
+      "eval_s1": 0.7509,
+      "eval_s1.5": 0.7877,
+      "time_s": 0.287
+    },
+    {
+      "image": "il_fullxfull.6657577896_e3fe.jpg",
+      "set": "Elsa (10 colores)",
+      "method": "ideal@s1",
+      "eval_s0.5": 0.6758,
+      "eval_s0.75": 0.7222,
+      "eval_s1": 0.7529,
+      "eval_s1.5": 0.7899,
+      "time_s": 1.163
+    },
+    {
+      "image": "il_fullxfull.6657577896_e3fe.jpg",
+      "set": "Elsa (10 colores)",
+      "method": "fast@s1.5",
+      "eval_s0.5": 0.6711,
+      "eval_s0.75": 0.7186,
+      "eval_s1": 0.7504,
+      "eval_s1.5": 0.7885,
+      "time_s": 0.441
+    },
+    {
+      "image": "il_fullxfull.6657577896_e3fe.jpg",
+      "set": "Elsa (10 colores)",
+      "method": "ideal@s1.5",
+      "eval_s0.5": 0.6727,
+      "eval_s0.75": 0.7201,
+      "eval_s1": 0.7521,
+      "eval_s1.5": 0.7906,
+      "time_s": 2.157
+    },
+    {
+      "image": "istockphoto-2241612467-612x612.jpg",
+      "set": "Santa (10 colores)",
+      "method": "nearest_white",
+      "eval_s0.5": 0.8324,
+      "eval_s0.75": 0.8537,
+      "eval_s1": 0.8672,
+      "eval_s1.5": 0.8821,
+      "time_s": 0.0
+    },
+    {
+      "image": "istockphoto-2241612467-612x612.jpg",
+      "set": "Santa (10 colores)",
+      "method": "fast@s0.5",
+      "eval_s0.5": 0.8511,
+      "eval_s0.75": 0.8704,
+      "eval_s1": 0.8812,
+      "eval_s1.5": 0.8926,
+      "time_s": 0.164
+    },
+    {
+      "image": "istockphoto-2241612467-612x612.jpg",
+      "set": "Santa (10 colores)",
+      "method": "ideal@s0.5",
+      "eval_s0.5": 0.8588,
+      "eval_s0.75": 0.8797,
+      "eval_s1": 0.8905,
+      "eval_s1.5": 0.9001,
+      "time_s": 0.52
+    },
+    {
+      "image": "istockphoto-2241612467-612x612.jpg",
+      "set": "Santa (10 colores)",
+      "method": "fast@s0.75",
+      "eval_s0.5": 0.8507,
+      "eval_s0.75": 0.8732,
+      "eval_s1": 0.8846,
+      "eval_s1.5": 0.8952,
+      "time_s": 0.216
+    },
+    {
+      "image": "istockphoto-2241612467-612x612.jpg",
+      "set": "Santa (10 colores)",
+      "method": "ideal@s0.75",
+      "eval_s0.5": 0.8554,
+      "eval_s0.75": 0.8783,
+      "eval_s1": 0.8905,
+      "eval_s1.5": 0.9014,
+      "time_s": 0.869
+    },
+    {
+      "image": "istockphoto-2241612467-612x612.jpg",
+      "set": "Santa (10 colores)",
+      "method": "fast@s1",
+      "eval_s0.5": 0.8488,
+      "eval_s0.75": 0.8725,
+      "eval_s1": 0.8849,
+      "eval_s1.5": 0.8961,
+      "time_s": 0.283
+    },
+    {
+      "image": "istockphoto-2241612467-612x612.jpg",
+      "set": "Santa (10 colores)",
+      "method": "ideal@s1",
+      "eval_s0.5": 0.8523,
+      "eval_s0.75": 0.8785,
+      "eval_s1": 0.8932,
+      "eval_s1.5": 0.9055,
+      "time_s": 1.365
+    },
+    {
+      "image": "istockphoto-2241612467-612x612.jpg",
+      "set": "Santa (10 colores)",
+      "method": "fast@s1.5",
+      "eval_s0.5": 0.8409,
+      "eval_s0.75": 0.8667,
+      "eval_s1": 0.8823,
+      "eval_s1.5": 0.8978,
+      "time_s": 0.441
+    },
+    {
+      "image": "istockphoto-2241612467-612x612.jpg",
+      "set": "Santa (10 colores)",
+      "method": "ideal@s1.5",
+      "eval_s0.5": 0.8491,
+      "eval_s0.75": 0.877,
+      "eval_s1": 0.8939,
+      "eval_s1.5": 0.9084,
+      "time_s": 2.139
+    }
+  ],
+  "summary": [
+    {
+      "method": "nearest_white",
+      "eval_s0.5": 0.7452,
+      "eval_s0.75": 0.7676,
+      "eval_s1": 0.7855,
+      "eval_s1.5": 0.8098,
+      "avg_time_s": 0.0
+    },
+    {
+      "method": "fast@s0.5",
+      "eval_s0.5": 0.7584,
+      "eval_s0.75": 0.7795,
+      "eval_s1": 0.7946,
+      "eval_s1.5": 0.8152,
+      "avg_time_s": 0.167
+    },
+    {
+      "method": "ideal@s0.5",
+      "eval_s0.5": 0.7606,
+      "eval_s0.75": 0.7819,
+      "eval_s1": 0.7966,
+      "eval_s1.5": 0.8162,
+      "avg_time_s": 0.376
+    },
+    {
+      "method": "fast@s0.75",
+      "eval_s0.5": 0.7568,
+      "eval_s0.75": 0.7823,
+      "eval_s1": 0.7988,
+      "eval_s1.5": 0.8195,
+      "avg_time_s": 0.217
+    },
+    {
+      "method": "ideal@s0.75",
+      "eval_s0.5": 0.7582,
+      "eval_s0.75": 0.7841,
+      "eval_s1": 0.8006,
+      "eval_s1.5": 0.8209,
+      "avg_time_s": 0.63
+    },
+    {
+      "method": "fast@s1",
+      "eval_s0.5": 0.7548,
+      "eval_s0.75": 0.7818,
+      "eval_s1": 0.7996,
+      "eval_s1.5": 0.821,
+      "avg_time_s": 0.285
+    },
+    {
+      "method": "ideal@s1",
+      "eval_s0.5": 0.7558,
+      "eval_s0.75": 0.7836,
+      "eval_s1": 0.8018,
+      "eval_s1.5": 0.8233,
+      "avg_time_s": 0.989
+    },
+    {
+      "method": "fast@s1.5",
+      "eval_s0.5": 0.7511,
+      "eval_s0.75": 0.7789,
+      "eval_s1": 0.7984,
+      "eval_s1.5": 0.8221,
+      "avg_time_s": 0.44
+    },
+    {
+      "method": "ideal@s1.5",
+      "eval_s0.5": 0.753,
+      "eval_s0.75": 0.7813,
+      "eval_s1": 0.8012,
+      "eval_s1.5": 0.8247,
+      "avg_time_s": 1.697
+    }
+  ]
+}

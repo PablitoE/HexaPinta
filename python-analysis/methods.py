@@ -4,8 +4,8 @@
 - Métodos nuevos:
   * SSIM_OPTIMO / ideal: inicialización por difusión de error (patrón) + descenso
     por coordenadas (ICM) hasta convergencia, maximizando SSIM RGB con ventana
-    gaussiana sigma = 0.5 * dotPx (soporte ~3 hexágonos de ancho), con blanco
-    siempre como candidato.
+    gaussiana sigma = sigma_cells * dotPx (default 0.5; 1.0 da más peso a los
+    6 vecinos inmediatos), con blanco siempre como candidato.
   * SSIM_RAPIDO / simple: inicialización al color más cercano (paleta + blanco),
     orden por error local descendente y UNA sola pasada de optimización local
     sobre una subgrilla más gruesa (stride ~ dotPx).
