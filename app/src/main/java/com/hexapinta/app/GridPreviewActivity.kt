@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,10 +49,22 @@ class GridPreviewActivity : AppCompatActivity() {
         val methods = arrayOf(
             getString(R.string.method_nearest),
             getString(R.string.method_ssim_local),
-            getString(R.string.method_ssim_global)
+            getString(R.string.method_ssim_global),
+            getString(R.string.method_ssim_rapido),
+            getString(R.string.method_ssim_optimo)
         )
         binding.spGenerationMethod.adapter = ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, methods)
             .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        binding.spGenerationMethod.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val isNewMethod = position >= 3
+                // Los métodos nuevos siempre consideran blanco como candidato.
+                binding.cbUnpainted.isEnabled = !isNewMethod
+                if (isNewMethod) binding.cbUnpainted.isChecked = false
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) { }
+        }
 
         binding.btnManageLibrary.setOnClickListener {
             startActivity(Intent(this@GridPreviewActivity, ColorLibraryActivity::class.java))
@@ -95,6 +109,8 @@ class GridPreviewActivity : AppCompatActivity() {
         return when (binding.spGenerationMethod.selectedItemPosition) {
             1 -> HexGridGenerator.GenerationMethod.SSIM_LOCAL
             2 -> HexGridGenerator.GenerationMethod.SSIM_GLOBAL
+            3 -> HexGridGenerator.GenerationMethod.SSIM_RAPIDO
+            4 -> HexGridGenerator.GenerationMethod.SSIM_OPTIMO
             else -> HexGridGenerator.GenerationMethod.NEAREST
         }
     }
@@ -110,9 +126,12 @@ class GridPreviewActivity : AppCompatActivity() {
         val (w, h) = ImageUtils.a4SizePx(dpi)
         val dotPx = ImageUtils.mmToPx(mm, dpi)
 
+        val method = selectedMethod()
+        val isNewMethod = method == HexGridGenerator.GenerationMethod.SSIM_RAPIDO ||
+                method == HexGridGenerator.GenerationMethod.SSIM_OPTIMO
         val params = HexGridGenerator.GenerationParams(
-            method = selectedMethod(),
-            paintUnpainted = binding.cbUnpainted.isChecked,
+            method = method,
+            paintUnpainted = !isNewMethod && binding.cbUnpainted.isChecked,
             unpaintedThreshold = 0.95f,
             drawBlackSymbols = binding.cbBlackSymbols.isChecked
         )

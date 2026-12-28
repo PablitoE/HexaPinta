@@ -1,0 +1,74 @@
+[
+  {
+    "method": "existing_nearest",
+    "ssim_grid_rgb": 0.7599,
+    "ssim_grid_luma": 0.7761,
+    "ssim_std_luma": 0.7678,
+    "ssim_std_rgb": 0.7555,
+    "avg_time_s": 0.188
+  },
+  {
+    "method": "existing_nearest_unpainted",
+    "ssim_grid_rgb": 0.7905,
+    "ssim_grid_luma": 0.8036,
+    "ssim_std_luma": 0.7777,
+    "ssim_std_rgb": 0.7684,
+    "avg_time_s": 0.185
+  },
+  {
+    "method": "existing_ssim_local",
+    "ssim_grid_rgb": 0.2604,
+    "ssim_grid_luma": 0.2609,
+    "ssim_std_luma": 0.3275,
+    "ssim_std_rgb": 0.3341,
+    "avg_time_s": 0.629
+  },
+  {
+    "method": "existing_ssim_local_unpainted",
+    "ssim_grid_rgb": 0.481,
+    "ssim_grid_luma": 0.491,
+    "ssim_std_luma": 0.523,
+    "ssim_std_rgb": 0.5218,
+    "avg_time_s": 0.472
+  },
+  {
+    "method": "existing_ssim_global",
+    "ssim_grid_rgb": 0.2816,
+    "ssim_grid_luma": 0.2849,
+    "ssim_std_luma": 0.3505,
+    "ssim_std_rgb": 0.356,
+    "avg_time_s": 0.871
+  },
+  {
+    "method": "existing_ssim_global_unpainted",
+    "ssim_grid_rgb": 0.5134,
+    "ssim_grid_luma": 0.5293,
+    "ssim_std_luma": 0.5502,
+    "ssim_std_rgb": 0.546,
+    "avg_time_s": 0.629
+  },
+  {
+    "method": "nearest_white",
+    "ssim_grid_rgb": 0.7893,
+    "ssim_grid_luma": 0.8024,
+    "ssim_std_luma": 0.7806,
+    "ssim_std_rgb": 0.7713,
+    "avg_time_s": 0.058
+  },
+  {
+    "method": "fast",
+    "ssim_grid_rgb": 0.803,
+    "ssim_grid_luma": 0.813,
+    "ssim_std_luma": 0.7831,
+    "ssim_std_rgb": 0.7753,
+    "avg_time_s": 0.377
+  },
+  {
+    "method": "ideal",
+    "ssim_grid_rgb": 0.8057,
+    "ssim_grid_luma": 0.8152,
+    "ssim_std_luma": 0.7844,
+    "ssim_std_rgb": 0.777,
+    "avg_time_s": 0.439
+  }
+]

@@ -13,6 +13,8 @@
     <string name="method_nearest">Más cercano (rápido)</string>
     <string name="method_ssim_local">SSIM local (ventana 7x7)</string>
     <string name="method_ssim_global">SSIM global (ventana 21x21, más lento)</string>
+    <string name="method_ssim_rapido">SSIM rápido (1 pasada, con blanco)</string>
+    <string name="method_ssim_optimo">SSIM óptimo (convergente, con blanco)</string>
     <string name="cb_unpainted">Dejar algunos hexágonos en blanco</string>
     <string name="cb_black_symbols">Símbolos negros en B</string>
     <string name="label_a4_size">Tama\u00f1o salida: A4</string>

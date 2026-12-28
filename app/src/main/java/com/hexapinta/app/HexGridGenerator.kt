@@ -4,16 +4,25 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 object HexGridGenerator {
     private const val PAINT_OPACITY = 0.8f
     private const val SSIM_WIN = 7
+    // Resolución de trabajo de los métodos SSIM adaptativos: se apunta a un
+    // punto de ~9 px (equivalente a A4 45 DPI con punto de 5 mm), sin superar
+    // la resolución de salida.
+    private const val TARGET_WORK_DOT_PX = 8.858f
 
     enum class GenerationMethod {
         NEAREST,
         SSIM_LOCAL,
-        SSIM_GLOBAL
+        SSIM_GLOBAL,
+        SSIM_RAPIDO,
+        SSIM_OPTIMO
     }
 
     data class GenerationParams(
@@ -45,6 +54,8 @@ object HexGridGenerator {
         progress: (Float) -> Unit = { }
     ): Bitmap = generateBoth(source, outW, outH, dotPx, colors, params, progress).painted
 
+    private class NewColors(val colors: IntArray, val white: BooleanArray)
+
     fun generateBoth(
         source: Bitmap,
         outW: Int,
@@ -57,8 +68,6 @@ object HexGridGenerator {
         val cover = scaleToCover(source, outW, outH)
         val cw = cover.width
         val ch = cover.height
-        val coverPixels = IntArray(cw * ch)
-        cover.getPixels(coverPixels, 0, cw, 0, 0, cw, ch)
 
         val guide = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
         val painted = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
@@ -79,10 +88,7 @@ object HexGridGenerator {
         val hexV = dotPx * 0.8660254f
         val symbolR = dotPx * 0.225f
 
-        val paintGuide = Paint(Paint.ANTI_ALIAS_FLAG)
-        val paintPainted = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            alpha = (PAINT_OPACITY * 255).toInt()
-        }
+        val paintPainted = Paint(Paint.ANTI_ALIAS_FLAG)
         val paintSymbol = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK
             style = Paint.Style.STROKE
@@ -102,9 +108,11 @@ object HexGridGenerator {
         val c1 = 0.01f * 255f
         val c2 = 0.03f * 255f
         val c3 = c2 / 2f
+        val paintAlphaInt = (PAINT_OPACITY * 255).toInt()
 
-        // Contar nodos totales para progreso
-        var totalNodes = 0L
+        // Centros de todos los nodos en orden row-major (misma geometría para
+        // B, la pintada y ambos métodos nuevos).
+        var totalNodes = 0
         var tempCy = -dotPx / 2f
         var tempRow = 0
         while (tempCy < outH) {
@@ -117,28 +125,59 @@ object HexGridGenerator {
             tempCy += hexV
             tempRow++
         }
-
-        var processedNodes = 0L
-
+        val nodeX = FloatArray(totalNodes)
+        val nodeY = FloatArray(totalNodes)
         var cy = -dotPx / 2f
         var row = 0
+        var nodeIndex = 0
         while (cy < outH) {
             val cxOffset = if (row % 2 == 0) 0f else dotPx / 2f
             var cx = -dotPx / 2f + cxOffset
             while (cx < outW) {
+                nodeX[nodeIndex] = cx
+                nodeY[nodeIndex] = cy
+                nodeIndex++
+                cx += dotPx
+            }
+            cy += hexV
+            row++
+        }
+
+        val isNewMethod = params.method == GenerationMethod.SSIM_RAPIDO ||
+                params.method == GenerationMethod.SSIM_OPTIMO
+        val newColors: NewColors? = if (isNewMethod) {
+            computeNewMethodColors(cover, outW, outH, dotPx, colors, params.method, nodeX, nodeY, progress)
+        } else {
+            null
+        }
+
+        val coverPixels: IntArray? = if (!isNewMethod) {
+            IntArray(cw * ch).also { cover.getPixels(it, 0, cw, 0, 0, cw, ch) }
+        } else {
+            null
+        }
+
+        var processedNodes = 0L
+        for (idx in 0 until totalNodes) {
+            val cx = nodeX[idx]
+            val cyNode = nodeY[idx]
+
+            val bestColor: Int
+            val isUnpainted: Boolean
+            if (newColors != null) {
+                bestColor = newColors.colors[idx]
+                isUnpainted = newColors.white[idx]
+            } else {
                 val srcX = (cx - sx) / scale
-                val srcY = (cy - sy) / scale
+                val srcY = (cyNode - sy) / scale
                 val srcR = r / scale
                 val sampleSrcR = sampleR / scale
-
-                val avg = averageColorInCircle(coverPixels, cw, ch, srcX, srcY, sampleSrcR)
-
-                var bestColor = avg
-                var isUnpainted = false
+                val avg = averageColorInCircle(coverPixels!!, cw, ch, srcX, srcY, sampleSrcR)
                 if (params.paintUnpainted && isCloseToWhite(avg, params.unpaintedThreshold)) {
                     isUnpainted = true
                     bestColor = Color.WHITE
                 } else {
+                    isUnpainted = false
                     bestColor = when (params.method) {
                         GenerationMethod.NEAREST -> nearestColor(avg, colors)
                         GenerationMethod.SSIM_LOCAL -> chooseColorBySsim(
@@ -147,36 +186,31 @@ object HexGridGenerator {
                         GenerationMethod.SSIM_GLOBAL -> chooseColorBySsimGlobal(
                             coverPixels, cw, ch, srcX, srcY, srcR, colors, c1, c2, c3, PAINT_OPACITY
                         )
+                        else -> nearestColor(avg, colors)
                     }
                 }
-
-                if (isUnpainted) {
-                    // Hexágono sin pintar: fondo blanco, solo símbolo negro
-                    paintGuide.color = Color.WHITE
-                    paintPainted.color = Color.WHITE
-                } else {
-                    paintGuide.color = bestColor
-                    paintPainted.color = bestColor
-                }
-
-                // Dibujar símbolo en B: letra correspondiente al color elegido
-                if (params.drawBlackSymbols && !isUnpainted) {
-                    val letter = colorToLetter[bestColor] ?: '?'
-                    val textBounds = android.graphics.Rect()
-                    paintSymbol.getTextBounds(letter.toString(), 0, 1, textBounds)
-                    val textY = cy + (textBounds.height() / 2f)
-                    guideCanvas.drawText(letter.toString(), cx, textY, paintSymbol)
-                }
-                paintedCanvas.drawCircle(cx, cy, r, paintPainted)
-
-                cx += dotPx
-                processedNodes++
-                if (processedNodes % 50L == 0L) {
-                    progress(processedNodes.toFloat() / totalNodes)
-                }
             }
-            cy += hexV
-            row++
+
+            val drawColor = if (isUnpainted) Color.WHITE else bestColor
+            // Paint.setColor reemplaza también el alpha: aplicarlo explícitamente.
+            paintPainted.color = (drawColor and 0x00FFFFFF) or (paintAlphaInt shl 24)
+
+            // Dibujar símbolo en B: letra correspondiente al color elegido
+            if (params.drawBlackSymbols && !isUnpainted) {
+                val letter = colorToLetter[bestColor] ?: '?'
+                val textBounds = android.graphics.Rect()
+                paintSymbol.getTextBounds(letter.toString(), 0, 1, textBounds)
+                val textY = cyNode + (textBounds.height() / 2f)
+                guideCanvas.drawText(letter.toString(), cx, textY, paintSymbol)
+            }
+            paintedCanvas.drawCircle(cx, cyNode, r, paintPainted)
+
+            processedNodes++
+            if (processedNodes % 50L == 0L) {
+                val nodeProgress = processedNodes.toFloat() / totalNodes
+                val p = if (isNewMethod) 0.6f + 0.4f * nodeProgress else nodeProgress
+                progress(p)
+            }
         }
 
         // Dibujar leyenda en esquina inferior derecha de B (guía)
@@ -187,6 +221,78 @@ object HexGridGenerator {
         cover.recycle()
         progress(1.0f)
         return Generated(guide, painted)
+    }
+
+    private fun computeNewMethodColors(
+        cover: Bitmap,
+        outW: Int,
+        outH: Int,
+        dotPx: Float,
+        colors: List<Int>,
+        method: GenerationMethod,
+        nodeX: FloatArray,
+        nodeY: FloatArray,
+        progress: (Float) -> Unit
+    ): NewColors {
+        val kScale = min(1f, TARGET_WORK_DOT_PX / dotPx)
+        val workW = max(1, (outW * kScale).roundToInt())
+        val workH = max(1, (outH * kScale).roundToInt())
+        val scaled = Bitmap.createScaledBitmap(cover, workW, workH, true)
+        val workPixels = IntArray(workW * workH)
+        scaled.getPixels(workPixels, 0, workW, 0, 0, workW, workH)
+        if (scaled !== cover) scaled.recycle()
+
+        val workRgb = FloatArray(workW * workH * 3)
+        for (i in workPixels.indices) {
+            val c = workPixels[i]
+            val p3 = i * 3
+            workRgb[p3] = ((c ushr 16) and 0xFF).toFloat()
+            workRgb[p3 + 1] = ((c ushr 8) and 0xFF).toFloat()
+            workRgb[p3 + 2] = (c and 0xFF).toFloat()
+        }
+
+        val kx = workW.toFloat() / outW
+        val ky = workH.toFloat() / outH
+        val count = nodeX.size
+        val workNodeX = FloatArray(count) { nodeX[it] * kx }
+        val workNodeY = FloatArray(count) { nodeY[it] * ky }
+        val workDot = dotPx * 0.5f * (kx + ky)
+        val stride = if (method == GenerationMethod.SSIM_OPTIMO) {
+            max(1, (workDot / 1.5f).roundToInt())
+        } else {
+            max(1, workDot.roundToInt())
+        }
+
+        val optimizer = SsimGridOptimizer(
+            width = workW,
+            height = workH,
+            dotPx = workDot,
+            nodeX = workNodeX,
+            nodeY = workNodeY,
+            coverRgb = workRgb,
+            paletteArgb = colors,
+            stride = stride,
+            maxSweeps = 10,
+            onProgress = { p -> progress(p.coerceIn(0f, 1f) * 0.6f) }
+        )
+        val indices = if (method == GenerationMethod.SSIM_OPTIMO) {
+            optimizer.optimizeIdeal()
+        } else {
+            optimizer.optimizeFast()
+        }
+        val outColors = IntArray(count)
+        val outWhite = BooleanArray(count)
+        for (i in 0 until count) {
+            val k = indices[i]
+            if (optimizer.whiteCandidate[k]) {
+                outColors[i] = Color.WHITE
+                outWhite[i] = true
+            } else {
+                outColors[i] = optimizer.candidateArgb[k]
+                outWhite[i] = false
+            }
+        }
+        return NewColors(outColors, outWhite)
     }
 
     private fun drawLegend(canvas: Bitmap, colors: List<Int>, symbolR: Float, allColors: List<Int>) {

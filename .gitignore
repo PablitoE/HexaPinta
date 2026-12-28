@@ -1,33 +1,102 @@
-# Gradle / builds
+# =============================================================================
+# Android / Gradle
+# =============================================================================
+# No ignorar gradle/wrapper/gradle-wrapper.jar (requerido por el wrapper).
 .gradle/
+.kotlin/
 build/
-app/build/
-/captures/
+app/release/
+app/debug/
+captures/
 .externalNativeBuild/
 .cxx/
-
-# IDE / local
-.idea/
-*.iml
-.kotlin/
 local.properties
-*.log
-
-# Android / binaries
 *.apk
 *.aab
 *.apks
 *.obb
-app/release/
-app/debug/
+*.ap_
+*.dex
+*.class
+*.hprof
 
-# OS
-.DS_Store
+# Firma / credenciales locales
+*.jks
+*.keystore
+*.p12
+keystore.properties
+signing.properties
 
-# IDE
+# =============================================================================
+# Python / análisis
+# =============================================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.nbc
+*.nbi
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+dist/
+
+# Imágenes de prueba locales y previews generados por el benchmark
+test_images/
+python-analysis/previews/
+
+# =============================================================================
+# Variables de entorno / secretos
+# =============================================================================
+.env
+.env.*
+!.env.example
+
+# =============================================================================
+# IDEs / editores
+# =============================================================================
 .idea/
-.vscode/
 *.iml
-.kotlin/
+*.ipr
+*.iws
+.vscode/
+.fleet/
+.project
+.classpath
+.settings/
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
 
-# Not ignore: gradle/wrapper/gradle-wrapper.jar (requerido por el wrapper)
+# =============================================================================
+# Sistema operativo / temporales
+# =============================================================================
+.DS_Store
+._*
+.Spotlight-V100/
+.Trashes/
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.temp
+*.bak
+
+# =============================================================================
+# Estado runtime de herramientas
+# =============================================================================
+.kilo/agent-manager.json
